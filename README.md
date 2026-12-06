@@ -2,6 +2,15 @@
 
 Staj Defteri, öğrencilerin staj bilgilerini ve günlük çalışmalarını kaydedip düzenlenebilir bir Word raporuna dönüştürdüğü ücretsiz bir iOS uygulamasıdır. SwiftUI ile geliştirilmiştir ve iOS 17 ve üzerini hedefler. Kayıt, fotoğraf işleme ve DOCX üretimi cihazda gerçekleşir.
 
+## Platform sürümleri
+
+| Platform | İstemci ve kaynak | Doğrulama / durum |
+| --- | --- | --- |
+| iOS / iPadOS 17+ | [SwiftUI uygulaması](Sources/StajDefteriApp) · [Xcode projesi](StajDefteri.xcodeproj) | Mevcut iOS akışı aşağıda belgelenir. Sesli not, desteklenen cihazlarda yerel Türkçe konuşma dökümü ve günlük taslağı [ayrı geliştirme dalında](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/pull/2) doğrulanmıştır; mağazaya gönderilmemiştir. |
+| Android 7.0+ | [Flutter uygulaması ve kurulum](android-flutter/README.md) · [Google Play hazırlığı](android-flutter/docs/yayin.md) | Yerel staj ve günlük kayıtları, açıklamalı fotoğraflar, ses kaydı, desteklenen cihazlarda canlı Türkçe dikte, düzenlenebilir taslak ve DOCX. 14 otomatik test geçti; deneme APK’sı var, Google Play yayını yoktur. |
+
+Android projesi kendi klasöründen derlenir; aşağıdaki iOS kurulum adımları ve kaynak düzeni değişmez. Her iki istemcide Word çıktısına metin ve açıklamalı fotoğraflar aktarılır; ham ses eklenmez.
+
 ## Kullanım
 
 1. Öğrenci bilgilerini, staj yerini ve staj tarihlerini girin.
