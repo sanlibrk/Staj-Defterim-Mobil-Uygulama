@@ -50,6 +50,7 @@ final class JournalModel {
             let localStore = JournalStore(directory: directory)
             internships = try await localStore.load()
             try? files.removeItem(at: ExportLocation.root)
+            try? files.removeItem(at: JournalAudio.temporaryRoot)
             store = localStore
         } catch {
             loadError = error.localizedDescription
@@ -61,9 +62,9 @@ final class JournalModel {
         internships = try await store.saveInternship(internship)
     }
 
-    func save(_ entry: JournalEntry, in internshipID: UUID, photos: [UUID: Data]) async throws {
+    func save(_ entry: JournalEntry, in internshipID: UUID, photos: [UUID: Data], audio: [UUID: Data]) async throws {
         let store = try requireStore()
-        internships = try await store.saveEntry(entry, internshipID: internshipID, newPhotos: photos)
+        internships = try await store.saveEntry(entry, internshipID: internshipID, newPhotos: photos, newAudio: audio)
     }
 
     func deleteInternship(_ id: UUID) async throws {
@@ -79,6 +80,11 @@ final class JournalModel {
     func photoData(for id: UUID) async throws -> Data {
         let store = try requireStore()
         return try await store.photoData(id: id)
+    }
+
+    func audioFileURL(for id: UUID) async throws -> URL {
+        let store = try requireStore()
+        return try await store.audioFileURL(id: id)
     }
 
     func export(_ id: UUID) async throws -> URL {

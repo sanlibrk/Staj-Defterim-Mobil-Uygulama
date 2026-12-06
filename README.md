@@ -60,3 +60,16 @@ swift test
 ## English summary
 
 Staj Defteri is a free, offline SwiftUI internship journal for iOS 17 and later. Students can log their daily work, attach captioned photos, and export an editable Word document with a cover and a new page for each day. A Foundation-only Swift package handles local storage and DOCX generation. The core passed seven automated tests, and a generated report was opened, visually checked, edited, and saved in Microsoft Word.
+
+## iOS/iPadOS sesli günlük taslağı
+
+Bir günlük kaydında **Ses notu kaydet** düğmesi mikrofon iznini yalnızca ilk gerektiğinde ister. En fazla on adet 60 saniyelik kayıt cihazda kalır. Her kaydı dinleyebilir, silebilir ya da **Türkçe metne dönüştür** ile metni gözden geçirip uygulayabilirsiniz. Türkçe çevrimdışı model bu cihazda kullanılamıyorsa uygulama sesi çevrim içi bir hizmete göndermeden uyarır; kaydı dinleyip yanındaki düzenlenebilir alana elle yazabilirsiniz.
+
+**Günlük taslağı oluştur** ile kısa notları dört başlığa ekleyip önizleyin. Ses metinleri öneride **Ne yaptım** alanına eklenir. Taslak yalnızca düzenleyip onayladığınızda günlüğe uygulanır; mevcut metinleri korur ve yeni olay veya sonuç uydurmaz. Fotoğraf açıklamaları fotoğraflarıyla kalır. **Kaydet** ile günlüğü, ana staj ekranındaki **Word belgesi oluştur** ile düzenlenebilir DOCX dosyasını oluşturun. Word’e günlük metni, fotoğraflar ve açıklamaları girer; ses dosyalarının kendisi veya henüz uygulanmamış ses metinleri girmez.
+
+### Fiziksel iPhone/iPad doğrulaması
+
+- Sentetik günlükle mikrofon iznini reddet/aç; 2+ saniyelik bir kayıt yap, dinle, kayıt sırasında arka plana geç ve geri dön. Girişten çıkma, silme ve yeniden açma senaryolarında geçici, kalıcı ve silinen medyanın ayrımını kontrol et.
+- Konuşma tanıma iznini reddet/aç; Türkçe model kullanılabilir bir cihazda uçak modunda kısa bir ses örneğini tanıt ve metni düzenle. Çevrimdışı Türkçe tanıma yoksa yerel ses ve elle metin girişinin çalıştığını, ağ üzerinden konuşma tanımanın başlatılmadığını kontrol et.
+- Günlük taslağını oluşturmadan önce bir metin, iki ses ve bir açıklamalı fotoğraf ekle. Önizlemeden vazgeçince asıl alanlar değişmemeli; uyguladıktan sonra Word’de yalnız onaylanan metin ve açıklamalı fotoğraf görünmeli.
+- İki günlükte birer ses kaydı oluşturup yalnız birini sil; ilişkili ses ve günlük silinmeli, diğerinin sesi kalmalı. iPhone ve iPad’de VoiceOver ile ses düğmeleri ve taslak alanlarını dolaş.

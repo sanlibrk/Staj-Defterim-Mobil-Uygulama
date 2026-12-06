@@ -52,6 +52,8 @@ jobs:
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           test "$(/usr/libexec/PlistBuddy -c 'Print ITSAppUsesNonExemptEncryption' "$app/Info.plist")" = false
           test "$(/usr/libexec/PlistBuddy -c 'Print NSPrivacyTracking' "$app/PrivacyInfo.xcprivacy")" = false
+          test -n "$(/usr/libexec/PlistBuddy -c 'Print NSMicrophoneUsageDescription' "$app/Info.plist")"
+          test -n "$(/usr/libexec/PlistBuddy -c 'Print NSSpeechRecognitionUsageDescription' "$app/Info.plist")"
           test -f "$app/Assets.car"
 
       - name: Build and launch on iPhone 17 Simulator
