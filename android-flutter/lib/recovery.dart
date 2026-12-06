@@ -20,12 +20,27 @@ class DraftRecovery {
     return File('${_directory.path}/$id.jpg');
   }
 
+  File _voice(String id) {
+    if (!RegExp(r'^[a-fA-F0-9-]{36}$').hasMatch(id)) {
+      throw const FormatException('Invalid voice id');
+    }
+    return File('${_directory.path}/$id.m4a');
+  }
+
   Future<void> write(EditorDraft draft) async {
     await _directory.create(recursive: true);
     for (final image in draft.images.entries) {
       final file = _image(image.key);
       if (!await file.exists()) {
         await file.writeAsBytes(image.value, flush: true);
+      }
+    }
+    for (final recording in draft.audioFiles.entries) {
+      final destination = _voice(recording.key);
+      if (recording.value.path != destination.path &&
+          !await destination.exists()) {
+        final staged = await recording.value.copy('${destination.path}.tmp');
+        await staged.rename(destination.path);
       }
     }
     await File('${_metadata.path}.tmp')
@@ -36,6 +51,7 @@ class DraftRecovery {
             'isNew': draft.isNew,
             'entry': draft.entry,
             'imageIds': draft.images.keys.toList(),
+            'audioIds': draft.audioFiles.keys.toList(),
           }),
           flush: true,
         )
@@ -43,6 +59,7 @@ class DraftRecovery {
     final keep = {
       _metadata.path,
       ...draft.images.keys.map((id) => _image(id).path),
+      ...draft.audioFiles.keys.map((id) => _voice(id).path),
     };
     await for (final f in _directory.list(followLinks: false)) {
       if (f is File && !keep.contains(f.path)) {
@@ -66,11 +83,16 @@ class DraftRecovery {
     for (final id in (data['imageIds'] as List).cast<String>()) {
       images[id] = await _image(id).readAsBytes();
     }
+    final audioFiles = <String, File>{};
+    for (final id in ((data['audioIds'] as List?) ?? const []).cast<String>()) {
+      audioFiles[id] = _voice(id);
+    }
     return EditorDraft(
       data['internship'] as String,
       JournalEntry.fromJson(data['entry'] as Map<String, dynamic>),
       data['isNew'] as bool,
       images,
+      audioFiles: audioFiles,
     );
   }
 
@@ -84,5 +106,12 @@ class EditorDraft {
   final JournalEntry entry;
   final bool isNew;
   final Map<String, Uint8List> images;
-  EditorDraft(this.internshipId, this.entry, this.isNew, this.images);
+  final Map<String, File> audioFiles;
+  EditorDraft(
+    this.internshipId,
+    this.entry,
+    this.isNew,
+    this.images, {
+    this.audioFiles = const {},
+  });
 }

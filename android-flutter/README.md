@@ -4,7 +4,7 @@ Bu, iOS Staj Defteri'nin ayrı Android uygulamasıdır. Referans sürüm `e0a10c
 
 ## Kurulum ve doğrulama
 
-Doğrulanan araç zinciri Flutter 3.50.2 / Dart 3.14.2, JDK 21 ve Android SDK 36. Android paket kimliği `com.sanlibrk.stajdefteri`.
+Doğrulanan araç zinciri Flutter 3.50.2 / Dart 3.14.2, JDK 21 ve Android SDK Platform 35 ve 36, NDK 28.2.13676358 ve proje bağımlılıklarının istediği Android CMake paketleri. Android paket kimliği `com.sanlibrk.stajdefteri`.
 
     flutter pub get
     flutter analyze
@@ -19,6 +19,9 @@ Geliştirme APK'sı: `flutter build apk --debug`. Android cihazını bağladıkt
 ## Davranış
 
 - Türkçe staj bilgileri, tarih seçimi ve doğrulama; birden fazla staj; gün bazında dört düzenlenebilir günlük alanı. Aynı stajda aynı güne iki ayrı giriş kaydedilmez.
+- Günlük başına birden fazla yerel ses kaydı: başlat, durdur, iptal et, oynat, duraklat veya kaldır. Mikrofon yalnızca seçtiğiniz işlemde kullanılır; uygulama arka plana geçince kayıt biter. Günlüğü/stajı silmek bağlı sesleri de siler. Ses dosyaları Word’e gömülmez.
+- **Konuş ve yaz (çevrim dışı)** seçeneği, Android 12+ cihazdaki Türkçe çevrim dışı konuşma modeliyle canlı konuşmayı metne çevirir. Döküm düzenlenebilir. Cihazda gerekli model/hizmet yoksa uygulama buluta geçmez; kısa not yazma ve yerel ses kaydı çalışmaya devam eder. Kayıtlı ses dosyası bu yöntemle sonradan çözümlenmez.
+- **Günlük taslağı oluştur**, kısa not ve düzenlenmiş dökümü mevcut yazının yanında gösterir. Önizlemeyi onaylamadan günlük metni değişmez; yeni bilgi üretilmez. Yöntem, sonuç ve öğrenilenler alanları korunur. Fotoğraf açıklamaları önizlemede ayrı gösterilir ve Word’de görsellerin altında kalır.
 - Birden fazla fotoğraf seçme, kamera uygulamasıyla çekim, açıklama yazma ve silme. Fotoğraf aktarma sırasında Android işlemi sonlandırırsa, uygulama yeniden açıldığında taslak ve seçiciden kurtarılabilen dosyalar geri yüklenir.
 - Özel cihaz depolaması, çevrim dışı kullanım, en iyi gayretle uygulama yedeklerinin dışlanması, başarılı silmelerden sonra sahipsiz fotoğrafları temizleme. Fotoğraflar içe alınırken EXIF konum bilgisi dahil metadata aktarılmaz.
 - Düzenlenebilir gerçek DOCX paketinde kapak, tarih sırasına göre yeni sayfadan başlayan günlükler, 11 punto Calibri, fotoğraflar ve açıklamaları. Sistem paylaşım ekranı ve ayrıca Android belge seçicisiyle yerel kayıt. DOCX dışarı aktarılan bir kopyadır; içe aktarılan bir yedek veya üniversiteye özel resmî şablon değildir.
@@ -33,3 +36,6 @@ Bütün örnek test verileri sentetiktir. Projede gerçek staj kaydı veya uygul
 2. Albümden iki fotoğraf seçin, bir fotoğrafı kamerayla ekleyin, farklı açıklamalar yazın. Seçiciyi iptal ve izin kısıtlaması durumunda da deneyin.
 3. **Word belgesi oluştur → Cihaza kaydet** ile dosyayı Android dosya seçicisinden kaydedin. Word’de düzenleyip tekrar açın. Ardından paylaşım ekranını ayrı deneyin.
 4. Telefon ve tablet boyutunda, yatay görünümde, büyük yazıyla ve TalkBack açıkken ekleme, düzenleme ve silmeyi kontrol edin.
+
+5. Mikrofon iznini reddedip yazılı taslağın hâlâ çalıştığını, ardından izin verip kısa bir kayıt alarak durdurma/oynatma/duraklatma/dosya silmeyi kontrol edin. Ses kaydı açıkken uygulamayı arka plana alın ve kaydın durduğunu doğrulayın.
+6. Türkçe çevrim dışı konuşma modeli olan Android 12+ bir cihazda uçak modunda **Konuş ve yaz**ı kullanın. Dökümü düzenleyip taslağı inceleyin, yalnızca istediğiniz metni uygulayın. Dil modeli bulunmayan bir cihazda yazılı not seçeneğinin kullanılabildiğini doğrulayın.

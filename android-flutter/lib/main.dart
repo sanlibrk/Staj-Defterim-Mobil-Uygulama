@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -11,9 +12,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'daily_draft.dart';
 import 'docx.dart';
 import 'journal.dart';
 import 'recovery.dart';
+import 'voice.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -125,10 +128,14 @@ class _BootState extends State<_Boot> {
           method: old.method,
           result: old.result,
           learning: old.learning,
+          shortNotes: old.shortNotes,
+          dictation: old.dictation,
           photos: photos,
+          audio: old.audio,
         ),
         draft.isNew,
         images,
+        audioFiles: draft.audioFiles,
       );
       await storage.write(recovered);
       if (!mounted) return;
@@ -439,7 +446,7 @@ class Home extends StatelessWidget {
                         if (!await confirm(
                           context,
                           'Staj silinsin mi?',
-                          '“${item.workplace}” stajı, günlük kayıtları ve fotoğraflarıyla birlikte silinecek.',
+                          '“${item.workplace}” stajı, günlükleri ve ekleriyle birlikte silinecek.',
                           'Stajı sil',
                         )) {
                           return;
@@ -610,16 +617,18 @@ class _DetailState extends State<Detail> {
                   (s) => s.trim().isNotEmpty,
                   orElse: () => '',
                 ),
-                photoCount: entry.photos.isEmpty
-                    ? null
-                    : '${entry.photos.length} fotoğraf',
+                photoCount: <String>[
+                  if (entry.photos.isNotEmpty)
+                    '${entry.photos.length} fotoğraf',
+                  if (entry.audio.isNotEmpty) '${entry.audio.length} ses kaydı',
+                ].nonEmptyJoined,
                 edit: () =>
                     openPage(context, EntryEditor(journal, id, entry, false)),
                 remove: () async {
                   if (!await confirm(
                     context,
                     'Günlük kayıt silinsin mi?',
-                    '${dayLabel(entry.date)} tarihli kayıt, fotoğraflarıyla birlikte silinecek.',
+                    '${dayLabel(entry.date)} tarihli kayıt, fotoğrafları ve ses kayıtlarıyla birlikte silinecek.',
                     'Günlük kaydı sil',
                   )) {
                     return;
@@ -675,7 +684,7 @@ class PrivacyPage extends StatelessWidget {
         const Group('Cihazdaki kayıtlar', [
           ListTile(
             title: Text(
-              'Staj bilgileriniz, günlükleriniz ve eklediğiniz fotoğraflar cihazdaki özel uygulama alanında saklanır. Uygulama kayıtları Android yedeklemelerine dahil edilmez.',
+              'Staj bilgileriniz, günlükleriniz, fotoğraflarınız ve ses kayıtlarınız cihazdaki özel uygulama alanında saklanır. Uygulama kayıtları Android yedeklemelerine dahil edilmez.',
             ),
           ),
         ]),
@@ -683,6 +692,13 @@ class PrivacyPage extends StatelessWidget {
           ListTile(
             title: Text(
               'Fotoğraf seçici yalnızca sizin seçtiğiniz görselleri verir. Fotoğraf çekmek istediğinizde cihazın kamera uygulaması açılır.',
+            ),
+          ),
+        ]),
+        const Group('Ses kaydı', [
+          ListTile(
+            title: Text(
+              'Mikrofon, ses kaydı veya canlı konuşma tanımayı siz başlattığınızda açılır. Konuşma tanıma yalnızca cihazın çevrim dışı hizmetini kullanır. Ses dosyaları gönderilmez ve Word belgesine eklenmez.',
             ),
           ),
         ]),
@@ -925,12 +941,395 @@ class EntryEditor extends StatefulWidget {
 class _EntryEditorState extends EditorState<EntryEditor> {
   JournalEntry get initial => widget.recovered?.entry ?? widget.original;
   late String date = initial.date;
+  late final shortNotes = TextEditingController(text: initial.shortNotes);
+  late final dictation = TextEditingController(text: initial.dictation);
+  bool dictating = false;
+  bool dictationReady = false;
+  bool dictationWaiting = false;
+  Timer? _dictationTimeout;
+  bool get microphoneActive => recording || dictating;
   late final fieldControllers = initial.fields
       .map((x) => TextEditingController(text: x))
       .toList();
   late final photos = initial.photos
       .map((x) => _PhotoDraft(x.id, x.caption, widget.recovered?.images[x.id]))
       .toList();
+  late final voices = initial.audio
+      .map((note) => _VoiceDraft(note, widget.recovered?.audioFiles[note.id]))
+      .toList();
+  final _retiredVoices = <_VoiceDraft>[];
+  late final VoiceBridge _voice = VoiceBridge.instance;
+  StreamSubscription<VoiceEvent>? _voiceEvents;
+  Timer? _timer;
+  Stopwatch? _watch;
+  bool recording = false;
+  bool voiceAction = false;
+  String? playing;
+  bool playbackPaused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _voiceEvents = _voice.events.listen(_onVoiceEvent);
+  }
+
+  Future<void> _onVoiceEvent(VoiceEvent event) async {
+    if (!mounted) return;
+    switch (event.name) {
+      case 'dictationReady':
+        if (dictating) setState(() => dictationReady = true);
+      case 'dictationResult':
+        _resetDictation();
+        final text = event.message?.trim() ?? '';
+        if (text.isNotEmpty) {
+          setState(() {
+            dictation.text = [
+              if (dictation.text.trim().isNotEmpty) dictation.text.trimRight(),
+              text,
+            ].join('\n');
+          });
+          try {
+            await _writeDraft();
+          } catch (_) {
+            /* text is still available in the editor */
+          }
+        }
+      case 'dictationCancelled':
+        _resetDictation();
+      case 'dictationFailed':
+        _resetDictation();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                event.message ??
+                    'Konuşma dönüştürülemedi. Kısa not yazabilirsiniz.',
+              ),
+            ),
+          );
+        }
+      case 'recordingStopped':
+        final capture = event.capture;
+        if (capture != null) await _attachVoice(capture);
+      case 'recordingInterrupted':
+        _setRecording(false);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Ses kaydı tamamlanamadı. Yeniden deneyin.'),
+            ),
+          );
+        }
+      case 'playbackEnded':
+      case 'playbackFailed':
+        setState(() {
+          playing = null;
+          playbackPaused = false;
+        });
+        if (event.name == 'playbackFailed' && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Ses kaydı oynatılamadı.')),
+          );
+        }
+    }
+  }
+
+  void _resetDictation() {
+    _dictationTimeout?.cancel();
+    if (mounted) {
+      setState(() {
+        dictating = false;
+        dictationReady = false;
+        dictationWaiting = false;
+      });
+    }
+  }
+
+  Future<void> _startDictation() async {
+    if (busy || voiceAction || microphoneActive) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      voiceAction = true;
+      dictating = true;
+    });
+    try {
+      await _voice.startDictation();
+      if (!mounted) {
+        await _voice.cancelDictation();
+        return;
+      }
+      setState(() {
+        playing = null;
+        playbackPaused = false;
+      });
+    } catch (e) {
+      _resetDictation();
+      await _voiceFailure(e);
+    } finally {
+      if (mounted) setState(() => voiceAction = false);
+    }
+  }
+
+  Future<void> _finishDictation({bool cancel = false}) async {
+    if (voiceAction || !dictating || (dictationWaiting && !cancel)) return;
+    setState(() {
+      voiceAction = true;
+      dictationWaiting = !cancel;
+    });
+    try {
+      if (cancel) {
+        await _voice.cancelDictation();
+        _resetDictation();
+      } else {
+        await _voice.finishDictation();
+        if (dictating) {
+          _dictationTimeout?.cancel();
+          _dictationTimeout = Timer(const Duration(seconds: 12), () async {
+            if (!mounted || !dictating) return;
+            await _finishDictation(cancel: true);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Çevrim dışı konuşma tanıma yanıt vermedi. Kısa not yazabilirsiniz.',
+                  ),
+                ),
+              );
+            }
+          });
+        }
+      }
+    } catch (e) {
+      _resetDictation();
+      await _voiceFailure(e);
+    } finally {
+      if (mounted) setState(() => voiceAction = false);
+    }
+  }
+
+  Future<void> _reviewDraft() async {
+    if (busy || voiceAction || microphoneActive) return;
+    FocusScope.of(context).unfocus();
+    final draft = DailyDraft.fromNotes(
+      existingWork: fieldControllers[0].text,
+      shortNotes: shortNotes.text,
+      dictation: dictation.text,
+      photoCaptions: photos.map((item) => item.caption.text).toList(),
+    );
+    if (draft.work.isEmpty && draft.photoCaptions.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Taslak için kısa not yazın, konuşun veya fotoğraf açıklaması ekleyin.',
+          ),
+        ),
+      );
+      return;
+    }
+    final applied = await showDialog<String>(
+      context: context,
+      builder: (_) => _DraftReview(draft, fieldControllers[0].text),
+    );
+    if (applied == null || !mounted) return;
+    setState(() => fieldControllers[0].text = applied);
+  }
+
+  void _setRecording(bool active) {
+    _timer?.cancel();
+    if (!mounted) return;
+    _watch = active ? (Stopwatch()..start()) : null;
+    setState(() => recording = active);
+    if (active) {
+      _timer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  Future<void> _attachVoice(VoiceCapture capture) async {
+    if (!mounted) return;
+    _setRecording(false);
+    setState(() {
+      voiceAction = true;
+      voices.add(
+        _VoiceDraft(JournalAudio(durationMs: capture.durationMs), capture.file),
+      );
+    });
+    try {
+      await _writeDraft();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Ses taslağı yedeklenemedi. Günlüğü kaydetmeyi deneyin.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => voiceAction = false);
+    }
+  }
+
+  Future<void> _voiceFailure(Object error) async {
+    if (!mounted) return;
+    if (error is PlatformException && error.code == 'microphone_blocked') {
+      final open = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Mikrofon izni kapalı'),
+          content: const Text(
+            'Ses kaydı için uygulama ayarlarından mikrofon erişimine izin verin. Yazılı günlük kullanmaya devam edebilirsiniz.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Vazgeç'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Ayarları aç'),
+            ),
+          ],
+        ),
+      );
+      if (open == true && mounted) {
+        try {
+          await _voice.openSettings();
+        } catch (_) {
+          if (mounted) {
+            await showFailure(
+              context,
+              const JournalException('Uygulama ayarları açılamadı.'),
+            );
+          }
+        }
+      }
+      return;
+    }
+    await showFailure(
+      context,
+      JournalException(
+        error is PlatformException && error.message != null
+            ? error.message!
+            : 'Ses işlemi tamamlanamadı. Yeniden deneyin.',
+      ),
+    );
+  }
+
+  Future<void> _startVoice() async {
+    if (voiceAction || busy || microphoneActive) return;
+    FocusScope.of(context).unfocus();
+    setState(() => voiceAction = true);
+    try {
+      await _voice.start();
+      if (!mounted) {
+        await _voice.cancel();
+        return;
+      }
+      setState(() {
+        playing = null;
+        playbackPaused = false;
+      });
+      _setRecording(true);
+    } catch (e) {
+      await _voiceFailure(e);
+    } finally {
+      if (mounted) setState(() => voiceAction = false);
+    }
+  }
+
+  Future<void> _stopVoice({bool discard = false}) async {
+    if (voiceAction || !recording) return;
+    setState(() => voiceAction = true);
+    try {
+      if (discard) {
+        await _voice.cancel();
+        _setRecording(false);
+      } else {
+        await _attachVoice(await _voice.stop());
+      }
+    } catch (e) {
+      _setRecording(false);
+      await _voiceFailure(e);
+    } finally {
+      if (mounted) setState(() => voiceAction = false);
+    }
+  }
+
+  Future<void> _playVoice(_VoiceDraft item) async {
+    if (voiceAction || busy || microphoneActive) return;
+    setState(() => voiceAction = true);
+    try {
+      if (playing == item.note.id && !playbackPaused) {
+        await _voice.pause();
+        if (mounted) setState(() => playbackPaused = true);
+      } else {
+        await _voice.play(
+          item.staged ?? widget.journal.audioFile(item.note.id),
+        );
+        if (mounted) {
+          setState(() {
+            playing = item.note.id;
+            playbackPaused = false;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          playing = null;
+          playbackPaused = false;
+        });
+      }
+      await _voiceFailure(e);
+    } finally {
+      if (mounted) setState(() => voiceAction = false);
+    }
+  }
+
+  Future<void> _stopVoicePlayback() async {
+    if (playing == null) return;
+    try {
+      await _voice.stopPlayback();
+    } catch (_) {
+      /* best effort */
+    }
+    if (mounted) {
+      setState(() {
+        playing = null;
+        playbackPaused = false;
+      });
+    }
+  }
+
+  Future<void> _removeVoice(_VoiceDraft item, int index) async {
+    if (busy || voiceAction || microphoneActive) return;
+    if (!await confirm(
+      context,
+      'Ses kaydı kaldırılsın mı?',
+      '$index. ses kaydı, günlüğü kaydettiğinizde kaldırılacak.',
+      'Kaldır',
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    if (playing == item.note.id) await _stopVoicePlayback();
+    if (!mounted) return;
+    setState(() {
+      voices.remove(item);
+      _retiredVoices.add(item);
+    });
+    if (hasDraft) {
+      try {
+        await _writeDraft();
+      } catch (e) {
+        if (mounted) await showFailure(context, e);
+      }
+    }
+  }
+
   late bool hasDraft = widget.recovered != null;
   EditorDraft _draft() => EditorDraft(
     widget.internshipId,
@@ -941,14 +1340,21 @@ class _EntryEditorState extends EditorState<EntryEditor> {
       method: fieldControllers[1].text,
       result: fieldControllers[2].text,
       learning: fieldControllers[3].text,
+      shortNotes: shortNotes.text,
+      dictation: dictation.text,
       photos: photos
           .map((p) => JournalPhoto(id: p.id, caption: p.caption.text))
           .toList(),
+      audio: voices.map((x) => x.note).toList(),
     ),
     widget.isNew,
     {
       for (final p in photos)
         if (p.bytes != null) p.id: p.bytes!,
+    },
+    audioFiles: {
+      for (final item in voices)
+        if (item.staged != null) item.note.id: item.staged!,
     },
   );
   Future<void> _writeDraft() async {
@@ -957,6 +1363,15 @@ class _EntryEditorState extends EditorState<EntryEditor> {
   }
 
   Future<void> _clearDraft() async {
+    for (final item in [...voices, ..._retiredVoices]) {
+      final file = item.staged;
+      if (file == null) continue;
+      try {
+        if (await file.exists()) await file.delete();
+      } on FileSystemException {
+        /* cache can be reclaimed later */
+      }
+    }
     if (!hasDraft) return;
     try {
       await DraftRecovery(widget.journal).clear();
@@ -968,7 +1383,15 @@ class _EntryEditorState extends EditorState<EntryEditor> {
 
   @override
   Future<void> maybeClose() async {
-    if (busy || closing) return;
+    if (busy || closing || voiceAction) return;
+    if (microphoneActive) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Önce mikrofon işlemini durdurun veya iptal edin.'),
+        ),
+      );
+      return;
+    }
     if (dirty &&
         !await confirm(
           context,
@@ -981,6 +1404,7 @@ class _EntryEditorState extends EditorState<EntryEditor> {
     }
     if (!mounted) return;
     setState(() => busy = true);
+    await _stopVoicePlayback();
     await _clearDraft();
     finish();
   }
@@ -990,6 +1414,14 @@ class _EntryEditorState extends EditorState<EntryEditor> {
   @override
   bool get dirty =>
       hasDraft ||
+      microphoneActive ||
+      voiceAction ||
+      shortNotes.text != widget.original.shortNotes ||
+      dictation.text != widget.original.dictation ||
+      !listEquals(
+        voices.map((x) => x.note.id).toList(),
+        widget.original.audio.map((x) => x.id).toList(),
+      ) ||
       date != widget.original.date ||
       !listEquals(
         fieldControllers.map((c) => c.text).toList(),
@@ -1001,6 +1433,18 @@ class _EntryEditorState extends EditorState<EntryEditor> {
       );
   @override
   void dispose() {
+    _timer?.cancel();
+    _dictationTimeout?.cancel();
+    if (dictating) {
+      unawaited(_voice.cancelDictation().catchError((Object _) {}));
+    }
+    shortNotes.dispose();
+    dictation.dispose();
+    unawaited(_voiceEvents?.cancel());
+    if (recording) unawaited(_voice.cancel().catchError((Object _) {}));
+    if (playing != null) {
+      unawaited(_voice.stopPlayback().catchError((Object _) {}));
+    }
     for (final c in fieldControllers) {
       c.dispose();
     }
@@ -1016,7 +1460,7 @@ class _EntryEditorState extends EditorState<EntryEditor> {
   }
 
   Future<void> pick(bool camera) async {
-    if (busy) return;
+    if (busy || microphoneActive || voiceAction) return;
     FocusScope.of(context).unfocus();
     setState(() {
       busy = true;
@@ -1086,21 +1530,83 @@ class _EntryEditorState extends EditorState<EntryEditor> {
   @override
   Widget build(BuildContext context) => frame(
     widget.isNew ? 'Yeni günlük kayıt' : 'Günlüğü düzenle',
-    true,
+    !microphoneActive && !voiceAction,
     () => saving(() async {
+      await _stopVoicePlayback();
       final draft = _draft();
       await widget.journal.saveEntry(
         widget.internshipId,
         draft.entry,
         draft.images,
+        audioFiles: draft.audioFiles,
       );
       await _clearDraft();
     }),
     [
       Group(null, [_dateRow('Tarih', date, chooseDay)]),
+      Group(
+        'Günlük taslağı',
+        [
+          TextField(
+            controller: shortNotes,
+            minLines: 2,
+            maxLines: 6,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(labelText: 'Kısa notlar'),
+          ),
+          TextField(
+            controller: dictation,
+            minLines: 2,
+            maxLines: 8,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(labelText: 'Konuşma dökümü'),
+          ),
+          if (dictating) ...[
+            ListTile(
+              title: Text(
+                dictationWaiting
+                    ? 'Metne çevriliyor'
+                    : dictationReady
+                    ? 'Dinleniyor'
+                    : 'Mikrofon hazırlanıyor',
+              ),
+            ),
+            _action(
+              context,
+              'Konuşmayı bitir',
+              Icons.stop_circle_outlined,
+              voiceAction || dictationWaiting ? null : () => _finishDictation(),
+            ),
+            _action(
+              context,
+              'Konuşmayı iptal et',
+              Icons.close,
+              voiceAction ? null : () => _finishDictation(cancel: true),
+            ),
+          ] else
+            _action(
+              context,
+              'Konuş ve yaz (çevrim dışı)',
+              Icons.record_voice_over_outlined,
+              voiceAction || recording ? null : _startDictation,
+            ),
+          _action(
+            context,
+            'Günlük taslağı oluştur',
+            Icons.auto_awesome_outlined,
+            voiceAction || microphoneActive ? null : _reviewDraft,
+          ),
+        ],
+        footer: const Text(
+          'Konuş ve yaz canlı konuşmayı metne çevirir; kaydedilmiş ses dosyalarını çözmez. Taslak Word’e girmeden önce onu inceleyip Ne yaptım alanına uygulayın.',
+        ),
+      ),
       for (var i = 0; i < fields.length; i++)
         Group(fields[i], [
           TextField(
+            key: ValueKey('journal-field-$i'),
             controller: fieldControllers[i],
             minLines: 4,
             maxLines: 12,
@@ -1110,19 +1616,56 @@ class _EntryEditorState extends EditorState<EntryEditor> {
             decoration: InputDecoration(hintText: fields[i]),
           ),
         ]),
+      Group(
+        'Ses kayıtları',
+        [
+          for (var i = 0; i < voices.length; i++) _voiceRow(voices[i], i + 1),
+          if (recording) ...[
+            ListTile(
+              title: const Text('Ses kaydediliyor'),
+              subtitle: Text(voiceDuration(_watch?.elapsedMilliseconds ?? 0)),
+              leading: Icon(
+                Icons.fiber_manual_record,
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+            _action(
+              context,
+              'Kaydı durdur',
+              Icons.stop_circle_outlined,
+              voiceAction ? null : () => _stopVoice(),
+            ),
+            _action(
+              context,
+              'Kaydı iptal et',
+              Icons.close,
+              voiceAction ? null : () => _stopVoice(discard: true),
+            ),
+          ] else
+            _action(
+              context,
+              'Ses kaydı başlat',
+              Icons.mic_none_outlined,
+              voiceAction || dictating ? null : _startVoice,
+            ),
+        ],
+        footer: const Text(
+          'Ses kayıtları günlükte kalır; Word belgesine eklenmez.',
+        ),
+      ),
       Group('Fotoğraflar', [
         for (var i = 0; i < photos.length; i++) _image(photos[i], i + 1),
         _action(
           context,
           'Fotoğraf seç',
           Icons.photo_library_outlined,
-          busy ? null : () => pick(false),
+          busy || microphoneActive || voiceAction ? null : () => pick(false),
         ),
         _action(
           context,
           'Fotoğraf çek',
           Icons.camera_alt_outlined,
-          busy ? null : () => pick(true),
+          busy || microphoneActive || voiceAction ? null : () => pick(true),
         ),
         if (importing)
           const ListTile(
@@ -1135,6 +1678,30 @@ class _EntryEditorState extends EditorState<EntryEditor> {
       ]),
     ],
   );
+  Widget _voiceRow(_VoiceDraft item, int index) {
+    final active = playing == item.note.id && !playbackPaused;
+    final unavailable = busy || microphoneActive || voiceAction;
+    return ListTile(
+      key: ValueKey(item.note.id),
+      title: Text('Ses kaydı $index'),
+      subtitle: Text(voiceDuration(item.note.durationMs)),
+      leading: IconButton(
+        tooltip: active
+            ? '$index. ses kaydını duraklat'
+            : '$index. ses kaydını oynat',
+        onPressed: unavailable ? null : () => _playVoice(item),
+        icon: Icon(
+          active ? Icons.pause_circle_outline : Icons.play_circle_outline,
+        ),
+      ),
+      trailing: IconButton(
+        tooltip: '$index. ses kaydını kaldır',
+        onPressed: unavailable ? null : () => _removeVoice(item, index),
+        icon: const Icon(Icons.delete_outline),
+      ),
+    );
+  }
+
   Widget _image(_PhotoDraft p, int index) {
     final failed = Text('Fotoğraf açılamadı');
     return Padding(
@@ -1189,6 +1756,73 @@ class _EntryEditorState extends EditorState<EntryEditor> {
       ),
     );
   }
+}
+
+class _DraftReview extends StatefulWidget {
+  final DailyDraft draft;
+  final String original;
+  const _DraftReview(this.draft, this.original);
+
+  @override
+  State<_DraftReview> createState() => _DraftReviewState();
+}
+
+class _DraftReviewState extends State<_DraftReview> {
+  late final edit = TextEditingController(text: widget.draft.work);
+  @override
+  void dispose() {
+    edit.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Günlük taslağını incele'),
+    scrollable: true,
+    content: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text(
+          'Bu taslak yalnızca verdiğiniz notları kullanır. Diğer günlük alanları değişmez.',
+        ),
+        TextField(
+          controller: edit,
+          decoration: const InputDecoration(labelText: 'Ne yaptım taslağı'),
+          minLines: 3,
+          maxLines: 9,
+          onChanged: (_) => setState(() {}),
+        ),
+        if (widget.draft.photoCaptions.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          const Text('Word’de fotoğrafların altında korunacak açıklamalar:'),
+          for (final caption in widget.draft.photoCaptions) Text('• $caption'),
+        ],
+      ],
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Vazgeç'),
+      ),
+      TextButton(
+        onPressed: edit.text.trim().isEmpty || edit.text == widget.original
+            ? null
+            : () => Navigator.pop(context, edit.text),
+        child: const Text('Ne yaptım alanına uygula'),
+      ),
+    ],
+  );
+}
+
+class _VoiceDraft {
+  final JournalAudio note;
+  final File? staged;
+  const _VoiceDraft(this.note, this.staged);
+}
+
+extension on List<String> {
+  String? get nonEmptyJoined => isEmpty ? null : join(' · ');
 }
 
 class _PhotoDraft {
@@ -1280,7 +1914,11 @@ class _ExportPageState extends State<ExportPage> {
               ? EmptyState(
                   Icons.description_outlined,
                   'Word belgesi hazır',
-                  'Dosyayı kaydedebilir veya başka bir uygulamaya gönderebilirsiniz.',
+                  widget.internship.entries.any(
+                        (entry) => entry.audio.isNotEmpty,
+                      )
+                      ? 'Dosyayı kaydedebilir veya paylaşabilirsiniz. Ses kayıtları belgeye eklenmez.'
+                      : 'Dosyayı kaydedebilir veya başka bir uygulamaya gönderebilirsiniz.',
                   action: Column(
                     children: [
                       FilledButton.icon(

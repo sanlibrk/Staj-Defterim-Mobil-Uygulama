@@ -17,7 +17,8 @@ Google Play'de uygulama kaydı oluşturulmadı ve bu proje Play'e gönderim yapm
 Staj bilgilerini tek yerde tut, gün gün ne yaptığını kaydet ve staj raporunu düzenlenebilir bir Word belgesine dönüştür.
 
 - Öğrenci, okul ve staj yeri bilgilerini kaydet.
-- Her günlük kaydında yaptıklarını, yöntemini, sonucu ve öğrendiklerini ayrı alanlara yaz.
+- Her günlük kaydında yaptıklarını, yöntemini, sonucu ve öğrendiklerini ayrı alanlara yaz. Ses kaydı ekle veya desteklenen cihazlarda canlı Türkçe konuşmayı çevrim dışı metne dönüştürüp düzenle.
+- Kısa not ve düzenlenebilir konuşma dökümünden Word’e girecek günlük taslağını önizle ve onayla.
 - Albümünden fotoğraf seç veya kamerayla çek; her fotoğrafa ayrı açıklama ekle.
 - Günlükleri yeniden aç, düzenle veya sil.
 - Kapaklı ve tarihlere göre düzenlenen Word belgesini cihazına kaydet ya da paylaş.
@@ -41,6 +42,6 @@ Staj Defteri çevrim dışı çalışır ve hesap açmanı istemez. Oluşturulan
 
 5. `build/app/outputs/bundle/release/app-release.aab` dosyasını uygun Play Console test kanalına yükle, onay ve gerekli hesap/test koşulları sağlanmadan üretime gönderme. Sahip hesabı, Play App Signing, mağaza iletişim bilgisi, ekran görüntüleri, içerik derecelendirmesi ve Veri Güvenliği formu Play Console tarafında tamamlanır.
 
-Yerel dosyalar, fotoğraflar ve Word belgeleri uygulama tarafından bir sunucuya yüklenmez. Kullanıcı Android paylaşım ekranında dosya göndermeyi seçerse, alıcı uygulama kendi koşullarını uygular. Play'deki beyanı son, imzalı sürümün gerçek işleyişi ve birleştirilmiş manifesti ile karşılaştır; bu doküman formun gönderildiği anlamına gelmez.
+Yerel ses kayıtları, fotoğraflar ve Word belgeleri uygulama tarafından bir sunucuya yüklenmez. Canlı konuşma tanıma yalnızca Android’in çevrim dışı tanıyıcısıyla çalışır; destek yoksa çevrim içi tanıyıcı kullanılmaz. Kullanıcı Android paylaşım ekranında dosya göndermeyi seçerse, alıcı uygulama kendi koşullarını uygular. Play'deki beyanı son, imzalı sürümün gerçek işleyişi ve birleştirilmiş manifesti ile karşılaştır; bu doküman formun gönderildiği anlamına gelmez.
 
 [Flutter Android imzalama](https://docs.flutter.dev/deployment/android#sign-the-app) · [Google Play inceleme hazırlığı](https://support.google.com/googleplay/android-developer/answer/9859455) · [Veri Güvenliği](https://support.google.com/googleplay/android-developer/answer/10787469)

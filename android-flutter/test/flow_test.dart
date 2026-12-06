@@ -50,7 +50,20 @@ void main() {
     await tester.scrollUntilVisible(find.text('Günlük kayıt ekle'), 100);
     await tester.tap(find.text('Günlük kayıt ekle'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Bugün test yaptım.');
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('journal-field-0')),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('journal-field-0')),
+      'Bugün test yaptım.',
+    );
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
@@ -61,7 +74,20 @@ void main() {
     await tester.scrollUntilVisible(find.text('Bugün test yaptım.'), 100);
     await tester.tap(find.text('Bugün test yaptım.'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Geçici değişiklik');
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('journal-field-0')),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('journal-field-0')),
+      'Geçici değişiklik',
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vazgeç'));
     await tester.pumpAndSettle();

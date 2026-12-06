@@ -46,9 +46,24 @@ class JournalPhoto {
   Map<String, dynamic> toJson() => {'id': id, 'caption': caption};
 }
 
+class JournalAudio {
+  final String id;
+  final int durationMs;
+  JournalAudio({String? id, required this.durationMs}) : id = id ?? uuid.v4();
+
+  factory JournalAudio.fromJson(Map<String, dynamic> j) {
+    final duration = j['durationMs'] as int;
+    if (duration < 0) throw const FormatException('Geçersiz ses süresi.');
+    return JournalAudio(id: j['id'] as String, durationMs: duration);
+  }
+
+  Map<String, dynamic> toJson() => {'id': id, 'durationMs': durationMs};
+}
+
 class JournalEntry {
-  final String id, date, work, method, result, learning;
+  final String id, date, work, method, result, learning, shortNotes, dictation;
   final List<JournalPhoto> photos;
+  final List<JournalAudio> audio;
   JournalEntry({
     String? id,
     String? date,
@@ -56,10 +71,14 @@ class JournalEntry {
     this.method = '',
     this.result = '',
     this.learning = '',
+    this.shortNotes = '',
+    this.dictation = '',
     List<JournalPhoto> photos = const [],
+    List<JournalAudio> audio = const [],
   }) : id = id ?? uuid.v4(),
        date = date ?? localDay(DateTime.now()),
-       photos = List.unmodifiable(photos);
+       photos = List.unmodifiable(photos),
+       audio = List.unmodifiable(audio);
   List<String> get fields => [work, method, result, learning];
   factory JournalEntry.fromJson(Map<String, dynamic> j) => JournalEntry(
     id: j['id'] as String,
@@ -68,8 +87,13 @@ class JournalEntry {
     method: j['method'] as String,
     result: j['result'] as String,
     learning: j['learning'] as String,
+    shortNotes: j['shortNotes'] as String? ?? '',
+    dictation: j['dictation'] as String? ?? '',
     photos: (j['photos'] as List)
         .map((e) => JournalPhoto.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    audio: ((j['audio'] as List?) ?? const [])
+        .map((e) => JournalAudio.fromJson(e as Map<String, dynamic>))
         .toList(),
   );
   Map<String, dynamic> toJson() => {
@@ -79,7 +103,10 @@ class JournalEntry {
     'method': method,
     'result': result,
     'learning': learning,
+    'shortNotes': shortNotes,
+    'dictation': dictation,
     'photos': photos,
+    'audio': audio,
   };
 }
 
@@ -157,6 +184,15 @@ class Journal extends ChangeNotifier {
   Journal(this.directory);
   File get _index => File('${directory.path}/journal.json');
   Directory get _photos => Directory('${directory.path}/photos');
+  Directory get _audio => Directory('${directory.path}/audio');
+
+  File audioFile(String id) {
+    if (!RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(id)) {
+      throw const JournalException('Kaydedilen ses açılamadı.');
+    }
+    return File('${_audio.path}/$id.m4a');
+  }
+
   File photoFile(String id) {
     if (!RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(id)) {
       throw const JournalException('Kaydedilen fotoğraf açılamadı.');
@@ -186,6 +222,7 @@ class Journal extends ChangeNotifier {
     try {
       await directory.create(recursive: true);
       await _photos.create(recursive: true);
+      await _audio.create(recursive: true);
       if (await _index.exists()) {
         final json =
             jsonDecode(await _index.readAsString()) as Map<String, dynamic>;
@@ -217,10 +254,20 @@ class Journal extends ChangeNotifier {
       .expand((x) => x.photos)
       .map((x) => x.id)
       .toSet();
+  Set<String> _audioIds() => _records
+      .expand((x) => x.entries)
+      .expand((x) => x.audio)
+      .map((x) => x.id)
+      .toSet();
+
   Future<void> _clean() async {
-    final allowed = _ids().map((id) => '$id.jpg').toSet();
+    await _cleanMedia(_photos, _ids().map((id) => '$id.jpg').toSet());
+    await _cleanMedia(_audio, _audioIds().map((id) => '$id.m4a').toSet());
+  }
+
+  Future<void> _cleanMedia(Directory dir, Set<String> allowed) async {
     try {
-      await for (final entity in _photos.list(followLinks: false)) {
+      await for (final entity in dir.list(followLinks: false)) {
         if (entity is File && !allowed.contains(entity.uri.pathSegments.last)) {
           try {
             await entity.delete();
@@ -237,6 +284,7 @@ class Journal extends ChangeNotifier {
   Future<void> _commit(
     List<Internship> next, [
     Map<String, Uint8List> images = const {},
+    Map<String, File> audio = const {},
   ]) async {
     if (loading || error != null) {
       throw const JournalException('Cihazdaki staj defteri açılamadı.');
@@ -252,6 +300,20 @@ class Journal extends ChangeNotifier {
         // Metadata is committed last; interrupted writes leave only unreferenced photos.
         created.add(photo);
         await photo.writeAsBytes(e.value, flush: true);
+      }
+      for (final e in audio.entries) {
+        final destination = audioFile(e.key);
+        if (await destination.exists()) {
+          throw const JournalException('Ses kayıtlarından biri kaydedilemedi.');
+        }
+        created.add(destination);
+        await e.value.copy(destination.path);
+        final copied = await destination.open(mode: FileMode.append);
+        try {
+          await copied.flush();
+        } finally {
+          await copied.close();
+        }
       }
       await staging.writeAsString(
         jsonEncode({'version': 1, 'internships': next}),
@@ -313,8 +375,9 @@ class Journal extends ChangeNotifier {
   Future<void> saveEntry(
     String internshipId,
     JournalEntry value,
-    Map<String, Uint8List> images,
-  ) => _serialized(() async {
+    Map<String, Uint8List> images, {
+    Map<String, File> audioFiles = const {},
+  }) => _serialized(() async {
     readDay(value.date);
     final index = _records.indexWhere((x) => x.id == internshipId);
     if (index < 0) throw const JournalException('Staj kaydı bulunamadı.');
@@ -339,12 +402,31 @@ class Journal extends ChangeNotifier {
         'Fotoğraflardan biri kaydedilemedi. Fotoğrafı yeniden ekleyin.',
       );
     }
+    final audioIds = value.audio.map((x) => x.id).toSet();
+    final newAudioIds = audioIds.difference(
+      old?.audio.map((x) => x.id).toSet() ?? {},
+    );
+    if (audioIds.length != value.audio.length ||
+        !setEquals(newAudioIds, audioFiles.keys.toSet()) ||
+        newAudioIds.intersection(_audioIds()).isNotEmpty ||
+        value.audio.any((x) => x.durationMs < 300)) {
+      throw const JournalException(
+        'Ses kayıtlarından biri kaydedilemedi. Kaydı yeniden ekleyin.',
+      );
+    }
+    for (final file in audioFiles.values) {
+      if (!await file.exists() || await file.length() < 8) {
+        throw const JournalException(
+          'Ses kaydı dosyası bulunamadı. Kaydı yeniden ekleyin.',
+        );
+      }
+    }
     final entries = [
       ...internship.entries.where((e) => e.id != value.id),
       value,
     ]..sort((a, b) => a.date.compareTo(b.date));
     final next = _records.toList()..[index] = internship.withEntries(entries);
-    await _commit(next, images);
+    await _commit(next, images, audioFiles);
   });
   Future<void> deleteEntry(String internshipId, String entryId) =>
       _serialized(() async {

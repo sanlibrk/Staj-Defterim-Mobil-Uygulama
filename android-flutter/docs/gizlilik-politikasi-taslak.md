@@ -4,11 +4,15 @@ Bu belge yayımlanmadan önce uygulama sahibinin doğrulanmış destek iletişim
 
 ## Cihazda işlenen bilgiler
 
-Staj Defteri hesap açmanızı istemez. Girdiğiniz öğrenci, okul, staj ve günlük bilgileri ile eklediğiniz fotoğraflar telefonunuzdaki uygulamaya özel depolama alanında tutulur. Uygulama bu bilgileri bir sunucuya göndermez ve reklam veya kullanım analitiği içermez. Kaydedilmiş fotoğraf kopyalarına konum gibi fotoğraf üst verileri aktarılmaz. Android yedekleme ve cihaz aktarımı kuralları uygulama kayıtlarını hariç tutacak şekilde yapılandırılmıştır.
+Staj Defteri hesap açmanızı istemez. Girdiğiniz öğrenci, okul, staj ve günlük bilgileri ile eklediğiniz fotoğraf ve ses kayıtları telefonunuzdaki uygulamaya özel depolama alanında tutulur. Uygulama bu bilgileri bir sunucuya göndermez ve reklam veya kullanım analitiği içermez. Kaydedilmiş fotoğraf kopyalarına konum gibi fotoğraf üst verileri aktarılmaz. Android yedekleme ve cihaz aktarımı kuralları uygulama kayıtlarını hariç tutacak şekilde yapılandırılmıştır.
 
 ## Fotoğraflar
 
 Fotoğraf seçici yalnızca sizin seçtiğiniz görselleri uygulamaya verir. Kamerayla ekleme yaptığınızda cihazınızdaki kamera uygulaması açılır. Android, bir fotoğraf seçme işlemi sırasında Staj Defteri'ni durdurursa, kaydetmediğiniz günlüğü geri yükleyebilmek için cihazınızda geçici bir taslak tutulabilir.
+
+## Mikrofon ve canlı konuşma tanıma
+
+Mikrofon izni, **Ses kaydı başlat** veya **Konuş ve yaz** seçeneğini kullandığınızda istenir. Ses kayıtları cihazınızda kalır ve uygulama arka plana geçince kayıt durur. Konuşma tanıma, yalnızca desteklenen Android cihazının çevrim dışı Türkçe hizmetini kullanır; uygulama başka çevrim içi bir tanıyıcıya geçmez ve ses dosyalarınızı göndermez. Konuşma dökümü düzenlenebilir. Dökümü Word’e geçirmek isteğe bağlıdır ve ses dosyası Word’e gömülmez.
 
 ## Word belgesi ve paylaşım
 

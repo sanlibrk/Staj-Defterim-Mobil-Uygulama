@@ -12,10 +12,12 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterActivity() {
     private data class PendingSave(val file: File, val result: MethodChannel.Result)
     private var pending: PendingSave? = null
+    private var voiceNotes: VoiceNotes? = null
     private val io = Executors.newSingleThreadExecutor()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        voiceNotes = VoiceNotes(this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.sanlibrk.stajdefteri/voice"))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.sanlibrk.stajdefteri/files")
             .setMethodCallHandler { call, result ->
                 if (call.method != "saveDocx") {
@@ -84,7 +86,26 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        voiceNotes?.onResume()
+    }
+
+    override fun onPause() {
+        voiceNotes?.onPause()
+        super.onPause()
+    }
+
+    @Deprecated("FlutterActivity routes plugin permissions through this callback.")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        @Suppress("DEPRECATION")
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        voiceNotes?.onRequestPermissionsResult(requestCode, grantResults)
+    }
+
     override fun onDestroy() {
+        voiceNotes?.dispose()
+        voiceNotes = null
         io.shutdown()
         super.onDestroy()
     }

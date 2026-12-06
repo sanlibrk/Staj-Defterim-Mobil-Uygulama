@@ -45,8 +45,18 @@ void main() {
     await tester.scrollUntilVisible(find.text('Günlük kayıt ekle'), 100);
     await tester.tap(find.text('Günlük kayıt ekle'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('journal-field-0')),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.enterText(
-      find.byType(TextField).first,
+      find.byKey(const ValueKey('journal-field-0')),
       'Birlikte test yaptık.',
     );
     FocusManager.instance.primaryFocus?.unfocus();
