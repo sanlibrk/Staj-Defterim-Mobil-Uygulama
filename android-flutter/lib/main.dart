@@ -1331,6 +1331,7 @@ class _EntryEditorState extends EditorState<EntryEditor> {
   }
 
   late bool hasDraft = widget.recovered != null;
+  Future<void> _pendingDraft = Future.value();
   EditorDraft _draft() => EditorDraft(
     widget.internshipId,
     JournalEntry(
@@ -1357,12 +1358,20 @@ class _EntryEditorState extends EditorState<EntryEditor> {
         if (item.staged != null) item.note.id: item.staged!,
     },
   );
-  Future<void> _writeDraft() async {
-    await DraftRecovery(widget.journal).write(_draft());
-    if (mounted) setState(() => hasDraft = true);
+  Future<void> _writeDraft() {
+    final snapshot = _draft();
+    final write = _pendingDraft.then((_) async {
+      await DraftRecovery(widget.journal).write(snapshot);
+      if (mounted) setState(() => hasDraft = true);
+    });
+    _pendingDraft = write.then((_) {}, onError: (Object _, StackTrace _) {});
+    return write;
   }
 
   Future<void> _clearDraft() async {
+    // A final recognition result can checkpoint just as the student taps
+    // Save or Discard. Wait for it before removing the recovery files.
+    await _pendingDraft;
     for (final item in [...voices, ..._retiredVoices]) {
       final file = item.staged;
       if (file == null) continue;
