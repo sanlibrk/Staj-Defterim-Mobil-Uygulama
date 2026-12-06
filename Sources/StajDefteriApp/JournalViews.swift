@@ -91,7 +91,7 @@ struct InternshipList: View {
                     }
                 }
             } message: { internship in
-                Text("“\(internship.workplace)” stajı, günlük kayıtları ve fotoğraflarıyla birlikte silinecek.")
+                Text("“\(internship.workplace)” stajı, günlük kayıtları, fotoğrafları ve ses notlarıyla birlikte silinecek.")
             }
         }
         .task { await journal.open() }
@@ -166,8 +166,9 @@ private struct InternshipDetail: View {
                 entry: entry,
                 isNew: !internship.entries.contains { $0.id == entry.id },
                 loadPhoto: journal.photoData,
-                save: { entry, photos in
-                    try await journal.save(entry, in: internship.id, photos: photos)
+                loadAudio: journal.audioFileURL,
+                save: { entry, photos, audio in
+                    try await journal.save(entry, in: internship.id, photos: photos, audio: audio)
                 }
             )
         }
@@ -190,7 +191,7 @@ private struct InternshipDetail: View {
                 }
             }
         } message: { entry in
-            Text("\(entry.date.displayText) tarihli kayıt, fotoğraflarıyla birlikte silinecek.")
+            Text("\(entry.date.displayText) tarihli kayıt, fotoğrafları ve ses notlarıyla birlikte silinecek.")
         }
     }
 }

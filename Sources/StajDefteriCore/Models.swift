@@ -102,6 +102,17 @@ public struct JournalEntry: Identifiable, Codable, Equatable, Sendable {
     public var result: String
     public var learning: String
     public var photos: [JournalPhoto]
+    private var storedAudioNotes: [JournalAudioNote]?
+
+    private enum CodingKeys: String, CodingKey {
+        case id, date, work, method, result, learning, photos
+        case storedAudioNotes = "audioNotes"
+    }
+
+    public var audioNotes: [JournalAudioNote] {
+        get { storedAudioNotes ?? [] }
+        set { storedAudioNotes = newValue.isEmpty ? nil : newValue }
+    }
 
     public init(
         id: UUID = UUID(),
@@ -110,7 +121,8 @@ public struct JournalEntry: Identifiable, Codable, Equatable, Sendable {
         method: String = "",
         result: String = "",
         learning: String = "",
-        photos: [JournalPhoto] = []
+        photos: [JournalPhoto] = [],
+        audioNotes: [JournalAudioNote] = []
     ) {
         self.id = id
         self.date = date
@@ -119,6 +131,7 @@ public struct JournalEntry: Identifiable, Codable, Equatable, Sendable {
         self.result = result
         self.learning = learning
         self.photos = photos
+        self.audioNotes = audioNotes
     }
 }
 
@@ -130,4 +143,60 @@ public struct JournalPhoto: Identifiable, Codable, Equatable, Sendable {
         self.id = id
         self.caption = caption
     }
+}
+
+/// The matching M4A is stored privately using this ID, not included in Word export.
+public struct JournalAudioNote: Identifiable, Codable, Equatable, Sendable {
+    public let id: UUID
+    public var transcript: String
+
+    public init(id: UUID = UUID(), transcript: String = "") {
+        self.id = id
+        self.transcript = transcript
+    }
+}
+
+/// A proposed edit. The editor only applies this value after explicit review.
+public struct JournalDraft: Equatable, Sendable {
+    public var work: String
+    public var method: String
+    public var result: String
+    public var learning: String
+
+    public init(entry: JournalEntry, notes: JournalDraftNotes) {
+        work = Self.join(entry.work, [notes.work] + entry.audioNotes.map(\.transcript))
+        method = Self.join(entry.method, [notes.method])
+        result = Self.join(entry.result, [notes.result])
+        learning = Self.join(entry.learning, [notes.learning])
+    }
+
+    public func apply(to entry: inout JournalEntry) {
+        entry.work = work
+        entry.method = method
+        entry.result = result
+        entry.learning = learning
+    }
+
+    private static func join(_ original: String, _ notes: [String]) -> String {
+        var result = original
+        var seen = Set(original.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+        for note in notes.flatMap({ $0.components(separatedBy: .newlines) }) {
+            let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let first = trimmed.first, let last = trimmed.last else { continue }
+            let capital = String(first).uppercased(with: Locale(identifier: "tr_TR")) + String(trimmed.dropFirst())
+            let formatted = ".?!…:;".contains(last) ? capital : capital + "."
+            guard !seen.contains(trimmed), seen.insert(formatted).inserted else { continue }
+            if !result.isEmpty && !result.hasSuffix("\n") { result += "\n" }
+            result += formatted
+        }
+        return result
+    }
+}
+
+public struct JournalDraftNotes: Equatable, Sendable {
+    public var work = ""
+    public var method = ""
+    public var result = ""
+    public var learning = ""
+    public init() {}
 }

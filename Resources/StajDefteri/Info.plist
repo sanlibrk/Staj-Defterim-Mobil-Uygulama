@@ -26,6 +26,10 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Günlük staj kaydınıza eklemek istediğiniz fotoğrafı çekmek için kamerayı kullanırız.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Yalnızca ses notu kaydetmeye başladığınızda mikrofonu kullanırız. Kayıt bu cihazda kalır.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Seçtiğiniz ses notunu cihazınızda Türkçe metne dönüştürmek için konuşma tanımayı kullanırız.</string>
 	<key>StajPrivacyPolicyURL</key>
 	<string>$(STAJ_PRIVACY_POLICY_URL)</string>
 	<key>StajSupportURL</key>

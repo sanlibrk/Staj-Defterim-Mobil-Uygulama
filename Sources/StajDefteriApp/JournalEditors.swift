@@ -1,3 +1,5 @@
+import AVFoundation
+import Combine
 import PhotosUI
 import StajDefteriCore
 import SwiftUI
@@ -97,8 +99,13 @@ struct InternshipEditor: View {
 @MainActor
 struct EntryEditor: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @State private var entry: JournalEntry
+    @State private var audio = JournalAudio()
+    @State private var showsDraft = false
+    @State private var transcriptReview: TranscriptReview?
+    @State private var pendingAudioDeletion: JournalAudioNote?
     @State private var importedPhotos: [UUID: Data] = [:]
     @State private var selection: [PhotosPickerItem] = []
     @State private var showsCamera = false
@@ -111,22 +118,25 @@ struct EntryEditor: View {
     private let original: JournalEntry
     private let isNew: Bool
     private let loadPhoto: (UUID) async throws -> Data
-    private let save: (JournalEntry, [UUID: Data]) async throws -> Void
+    private let loadAudio: (UUID) async throws -> URL
+    private let save: (JournalEntry, [UUID: Data], [UUID: Data]) async throws -> Void
 
     init(
         entry: JournalEntry,
         isNew: Bool,
         loadPhoto: @escaping (UUID) async throws -> Data,
-        save: @escaping (JournalEntry, [UUID: Data]) async throws -> Void
+        loadAudio: @escaping (UUID) async throws -> URL,
+        save: @escaping (JournalEntry, [UUID: Data], [UUID: Data]) async throws -> Void
     ) {
         _entry = State(initialValue: entry)
         original = entry
         self.isNew = isNew
         self.loadPhoto = loadPhoto
+        self.loadAudio = loadAudio
         self.save = save
     }
 
-    private var isBusy: Bool { isSaving || isImporting || requestsCamera }
+    private var isBusy: Bool { isSaving || isImporting || requestsCamera || audio.isBusy }
 
     var body: some View {
         NavigationStack {
@@ -136,6 +146,18 @@ struct EntryEditor: View {
                 EntryField("Nasıl yaptım", text: $entry.method)
                 EntryField("Sonuç", text: $entry.result)
                 EntryField("Öğrendiklerim", text: $entry.learning)
+                audioSection
+                Section {
+                    Button("Günlük taslağı oluştur", systemImage: "text.badge.plus") {
+                        audio.stopPlaying()
+                        showsDraft = true
+                    }
+                    .disabled(isBusy)
+                } header: {
+                    Text("Taslak")
+                } footer: {
+                    Text("Kısa not, ses metni ve fotoğraflarla günlüğünüzü hazırlayın. Taslak siz onaylamadan uygulanmaz.")
+                }
                 Section("Fotoğraflar") {
                     ForEach($entry.photos) { $photo in
                         let id = photo.id
@@ -164,7 +186,7 @@ struct EntryEditor: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Vazgeç") {
-                        if entry != original { showsDiscard = true } else { dismiss() }
+                        if entry != original { showsDiscard = true } else { dismissEditor() }
                     }
                     .disabled(isBusy)
                 }
@@ -172,6 +194,47 @@ struct EntryEditor: View {
                     Button("Kaydet", action: saveEntry)
                         .disabled(isBusy)
                 }
+            }
+            .onChange(of: audio.failure) { _, message in
+                if let message {
+                    failure = message
+                    audio.failure = nil
+                }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background {
+                    if let note = audio.finishRecording() { entry.audioNotes.append(note) }
+                    else if audio.requesting { audio.abortRecording() }
+                    audio.stopPlaying()
+                    audio.cancelSpeech()
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in
+                if let note = audio.finishRecording() { entry.audioNotes.append(note) }
+                audio.stopPlaying()
+            }
+            .sheet(isPresented: $showsDraft) {
+                EntryDraftSheet(entry: entry) { draft in
+                    var edited = entry
+                    draft.apply(to: &edited)
+                    entry = edited
+                }
+            }
+            .sheet(item: $transcriptReview) { review in
+                TranscriptReviewSheet(review: review) { text in
+                    if let index = entry.audioNotes.firstIndex(where: { $0.id == review.id }) {
+                        entry.audioNotes[index].transcript = text
+                    }
+                }
+            }
+            .confirmationDialog("Ses notu kaldırılsın mı?", isPresented: audioDeletePresented, presenting: pendingAudioDeletion) { note in
+                Button("Ses notunu kaldır", role: .destructive) {
+                    audio.remove(id: note.id)
+                    entry.audioNotes.removeAll { $0.id == note.id }
+                }
+                Button("Vazgeç", role: .cancel) {}
+            } message: { _ in
+                Text("Günlüğü kaydettiğinizde ses dosyası cihazdan silinir.")
             }
             .onChange(of: selection) { _, items in
                 guard !items.isEmpty else { return }
@@ -199,9 +262,10 @@ struct EntryEditor: View {
                 Text("Fotoğraf çekmek için Ayarlar’dan Staj Defteri’nin kamera erişimine izin verin.")
             }
             .alert(error: $failure)
-            .discardChanges(isPresented: $showsDiscard) { dismiss() }
+            .discardChanges(isPresented: $showsDiscard, confirm: dismissEditor)
         }
         .interactiveDismissDisabled(entry != original || isBusy)
+        .onDisappear { audio.stopPlaying() }
     }
 
     private func saveEntry() {
@@ -209,12 +273,98 @@ struct EntryEditor: View {
         Task {
             defer { isSaving = false }
             do {
-                try await save(entry, importedPhotos)
-                dismiss()
+                audio.stopPlaying()
+                try await save(entry, importedPhotos, audio.copyStagedData())
+                dismissEditor()
             } catch {
                 failure = error.localizedDescription
             }
         }
+    }
+
+    private func dismissEditor() {
+        audio.clear()
+        dismiss()
+    }
+
+    private var audioDeletePresented: Binding<Bool> {
+        Binding(get: { pendingAudioDeletion != nil }, set: { if !$0 { pendingAudioDeletion = nil } })
+    }
+
+    private var audioSection: some View {
+        Section {
+            ForEach(Array(entry.audioNotes.enumerated()), id: \.element.id) { offset, note in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Ses notu \(offset + 1)").font(.headline)
+                    if audio.transcribingID == note.id {
+                        ProgressView("Türkçe metne dönüştürülüyor")
+                        Button("Dönüştürmeyi durdur", action: audio.cancelSpeech)
+                    } else {
+                        Button(audio.playingID == note.id ? "Dinlemeyi durdur" : "Ses notunu dinle",
+                               systemImage: audio.playingID == note.id ? "stop.circle" : "play.circle") {
+                            Task { await play(note.id) }
+                        }
+                        TextField("Düzenlenebilir ses metni", text: transcriptBinding(note.id), axis: .vertical)
+                        Button("Türkçe metne dönüştür", systemImage: "waveform.badge.mic") {
+                            Task { await transcribe(note.id) }
+                        }
+                        if !note.transcript.isEmpty {
+                            Text("Metni günlük taslağında kullanabilirsiniz.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                        Button("Ses notunu kaldır", systemImage: "trash", role: .destructive) {
+                            pendingAudioDeletion = note
+                        }
+                    }
+                }
+                .buttonStyle(.borderless)
+                .disabled(isBusy && audio.transcribingID != note.id)
+            }
+            if audio.recording {
+                Button("Kaydı bitir", systemImage: "stop.circle") {
+                    if let note = audio.finishRecording() { entry.audioNotes.append(note) }
+                }
+                .tint(.red)
+            } else {
+                Button("Ses notu kaydet", systemImage: "mic") {
+                    Task {
+                        await audio.beginRecord { note in entry.audioNotes.append(note) }
+                    }
+                }
+                .disabled(isBusy || entry.audioNotes.count >= 10)
+            }
+        } header: {
+            Text("Sesli notlar")
+        } footer: {
+            Text("En fazla 10 not, her biri 60 saniye. Sesler cihazda kalır; Word’e yalnızca günlüğe uyguladığınız metin aktarılır.")
+        }
+    }
+
+    private func transcriptBinding(_ id: UUID) -> Binding<String> {
+        Binding(get: { entry.audioNotes.first(where: { $0.id == id })?.transcript ?? "" },
+                set: { text in
+                    if let index = entry.audioNotes.firstIndex(where: { $0.id == id }) {
+                        entry.audioNotes[index].transcript = text
+                    }
+                })
+    }
+
+    private func mediaURL(_ id: UUID) async throws -> URL {
+        if let staged = audio.localFile(for: id) { return staged }
+        return try await loadAudio(id)
+    }
+
+    private func play(_ id: UUID) async {
+        do { audio.togglePlayback(id: id, url: try await mediaURL(id)) }
+        catch { failure = error.localizedDescription }
+    }
+
+    private func transcribe(_ id: UUID) async {
+        do {
+            await audio.transcribe(id: id, url: try await mediaURL(id)) { text in
+                transcriptReview = TranscriptReview(id: id, text: text)
+            }
+        } catch { failure = error.localizedDescription }
     }
 
     private func openCamera() {
@@ -256,6 +406,38 @@ struct EntryEditor: View {
         let photo = JournalPhoto()
         importedPhotos[photo.id] = data
         entry.photos.append(photo)
+    }
+}
+
+private struct TranscriptReview: Identifiable {
+    let id: UUID
+    var text: String
+}
+
+@MainActor
+private struct TranscriptReviewSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State var review: TranscriptReview
+    var apply: (String) -> Void
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Text("Metni kontrol edip düzenleyin. Uyguladığınızda bu ses notundaki önceki metnin yerini alır.")
+                    .foregroundStyle(.secondary)
+                TextEditor(text: $review.text)
+                    .frame(minHeight: 120)
+                    .accessibilityLabel("Ses tanıma önizlemesi")
+            }
+            .navigationTitle("Türkçe ses metni")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Metni uygula") { apply(review.text); dismiss() }
+                }
+            }
+        }
     }
 }
 
