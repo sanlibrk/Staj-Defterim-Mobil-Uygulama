@@ -12,7 +12,7 @@ Fotoğraf seçici yalnızca sizin seçtiğiniz görselleri uygulamaya verir. Kam
 
 ## Mikrofon ve canlı konuşma tanıma
 
-Mikrofon izni, **Ses kaydı başlat** veya **Konuş ve yaz** seçeneğini kullandığınızda istenir. Ses kayıtları cihazınızda kalır ve uygulama arka plana geçince kayıt durur. Konuşma tanıma, yalnızca desteklenen Android cihazının çevrim dışı Türkçe hizmetini kullanır; uygulama başka çevrim içi bir tanıyıcıya geçmez ve ses dosyalarınızı göndermez. Konuşma dökümü düzenlenebilir. Dökümü Word’e geçirmek isteğe bağlıdır ve ses dosyası Word’e gömülmez.
+Mikrofon izni, **Ses kaydı başlat** veya **Konuş ve yaz** seçeneğini kullandığınızda istenir. Ses kayıtları cihazınızda kalır ve uygulama arka plana geçince kayıt durur. Konuşma tanıma, yalnızca desteklenen Android cihazının çevrim dışı Türkçe hizmetini kullanır; uygulama başka çevrim içi bir tanıyıcıya geçmez ve ses dosyalarınızı göndermez. Daha önce oluşturduğunuz bir kaydı **Metne dönüştür** seçeneğiyle işlerseniz, uygulama bu dosyayı cihaz içindeki Türkçe Vosk modeliyle çözer. Bu işlem mikrofonu yeniden açmaz ve verinizi göndermez. Konuşma dökümü düzenlenebilir. Dökümü Word’e geçirmek isteğe bağlıdır ve ses dosyası Word’e gömülmez.
 
 ## Word belgesi ve paylaşım
 

@@ -1,0 +1,117 @@
+name: Android Play review candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-play-review-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  private-repository:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Keep review artifacts private
+        run: |
+          python3 - <<'PY'
+          import json, os
+          with open(os.environ['GITHUB_EVENT_PATH']) as event:
+              if json.load(event).get('repository', {}).get('private') is not True:
+                  raise SystemExit('A signed review artifact must not be produced in a public repository. Use the local owner-signing instructions or a private copy.')
+          PY
+  unsigned:
+    needs: private-repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: android-flutter
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Configure SDK and linked privacy policy
+        env:
+          PRIVACY_URL: ${{ vars.STAJ_PRIVACY_POLICY_URL }}
+          SUPPORT_URL: ${{ vars.STAJ_SUPPORT_URL }}
+        run: |
+          python3 - <<'PY'
+          import os, urllib.parse
+          for key in ('PRIVACY_URL', 'SUPPORT_URL'):
+              url = urllib.parse.urlsplit(os.environ.get(key, ''))
+              if url.scheme != 'https' or not url.hostname or url.username or url.password or url.fragment:
+                  raise SystemExit(f'{key}: a public HTTPS URL is required.')
+          PY
+          for url in "$PRIVACY_URL" "$SUPPORT_URL"; do
+            curl --fail --silent --show-error --location --max-time 20 --proto '=https' --proto-redir '=https' --output /dev/null "$url"
+          done
+          bash tool/setup-ci.sh
+      - run: bash tool/prepare-offline-model.sh
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+      - name: Build unsigned review candidate without credentials
+        env:
+          PRIVACY_URL: ${{ vars.STAJ_PRIVACY_POLICY_URL }}
+          SUPPORT_URL: ${{ vars.STAJ_SUPPORT_URL }}
+        run: |
+          test ! -e android/key.properties
+          flutter build appbundle --release --no-pub --dart-define="STAJ_PRIVACY_POLICY_URL=$PRIVACY_URL" --dart-define="STAJ_SUPPORT_URL=$SUPPORT_URL"
+          mkdir -p "$RUNNER_TEMP/unsigned"
+          cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/unsigned/staj-defteri-unsigned.aab"
+          tool="$RUNNER_TEMP/bundletool.jar"
+          curl --fail --silent --show-error --retry 3 --location https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar --output "$tool"
+          echo "378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584  $tool" | sha256sum -c -
+          bash tool/verify-aab.sh "$RUNNER_TEMP/unsigned/staj-defteri-unsigned.aab" "$tool"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: staj-defteri-unsigned-intermediate
+          path: ${{ runner.temp }}/unsigned/staj-defteri-unsigned.aab
+          if-no-files-found: error
+          retention-days: 3
+  signed:
+    needs: unsigned
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: play-review-signing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: staj-defteri-unsigned-intermediate
+          path: ${{ runner.temp }}/unsigned
+      - name: Sign with the owner's Play upload key and verify each entry
+        env:
+          USB64: ${{ secrets.STAJ_PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          USPASS: ${{ secrets.STAJ_PLAY_UPLOAD_STORE_PASSWORD }}
+          UKPASS: ${{ secrets.STAJ_PLAY_UPLOAD_KEY_PASSWORD }}
+          UKALIAS: ${{ secrets.STAJ_PLAY_UPLOAD_KEY_ALIAS }}
+          EXPECTED_CERT: ${{ vars.STAJ_PLAY_UPLOAD_CERT_SHA256 }}
+        run: |
+          test -n "$USB64" && test -n "$USPASS" && test -n "$UKPASS" && test -n "$UKALIAS" && test -n "$EXPECTED_CERT"
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/play-key.XXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$USB64" | base64 --decode > "$key"
+          unset USB64
+          final="$RUNNER_TEMP/review-candidate"
+          mkdir -p "$final"
+          jarsigner -keystore "$key" -storepass:env USPASS -keypass:env UKPASS -digestalg SHA-256 -signedjar "$final/staj-defteri-play-review.aab" "$RUNNER_TEMP/unsigned/staj-defteri-unsigned.aab" "$UKALIAS"
+          java android-flutter/tool/VerifySignedBundle.java "$final/staj-defteri-play-review.aab" "$EXPECTED_CERT"
+          (cd "$final" && sha256sum staj-defteri-play-review.aab > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: staj-defteri-play-review
+          path: ${{ runner.temp }}/review-candidate/
+          if-no-files-found: error
+          retention-days: 14

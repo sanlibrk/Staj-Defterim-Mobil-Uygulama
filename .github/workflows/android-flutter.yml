@@ -27,36 +27,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Set up pinned Flutter and Android SDK
-        run: |
-          work="$RUNNER_TEMP/flutter-android"
-          git clone --quiet --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$work"
-          test "$(git -C "$work" rev-parse HEAD)" = 7ba05ddf9b7af365a5d690bd7c42718d74a17a75
-          git -C "$work" switch --quiet --create stable
-          git -C "$work" update-ref refs/remotes/origin/stable HEAD
-          git -C "$work" config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
-          git -C "$work" branch --set-upstream-to=origin/stable stable
-          export PATH="$work/bin:$PATH"
-          echo "$work/bin" >> "$GITHUB_PATH"
-          export FLUTTER_SUPPRESS_ANALYTICS=true
-          flutter --version | grep -F "Flutter 3.50.2"
-          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
-          if [[ ! -x "$manager" ]]; then
-            sdk="$RUNNER_TEMP/android-sdk"
-            mkdir -p "$sdk/cmdline-tools"
-            zip="$RUNNER_TEMP/android-cmdline.zip"
-            curl --fail --silent --show-error --retry 3 --location https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip --output "$zip"
-            echo "5fdcc763663eefb86a5b8879697aa6088b041e70  $zip" | sha1sum -c -
-            unzip -q "$zip" -d "$sdk/cmdline-tools"
-            mv "$sdk/cmdline-tools/cmdline-tools" "$sdk/cmdline-tools/latest"
-            manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
-            "$manager" --sdk_root="$sdk" --licenses < <(yes) >/dev/null
-          fi
-          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
-          "$manager" --sdk_root="$sdk" "platform-tools" "platforms;android-35" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
-          test -s "$sdk/platforms/android-35/android.jar"
-          test -s "$sdk/platforms/android-36/android.jar"
+        run: bash tool/setup-ci.sh
+      - run: bash tool/prepare-offline-model.sh
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze
       - run: flutter test
@@ -92,4 +64,53 @@ jobs:
             adb install -r android-flutter/build/app/outputs/flutter-apk/app-debug.apk
             adb shell am start -W -n com.sanlibrk.stajdefteri/.MainActivity
             adb shell pidof com.sanlibrk.stajdefteri
-            cd android-flutter && flutter test integration_test/journal_android_test.dart -d emulator-5554 --no-pub
+            cd android-flutter
+            flutter test integration_test/journal_android_test.dart -d emulator-5554 --no-pub
+            adb shell svc wifi disable
+            adb shell svc data disable
+            fixture=$(base64 -w 0 integration_test/fixtures/synthetic-tr.m4a)
+            flutter test integration_test/saved_speech_android_test.dart -d emulator-5554 --no-pub --dart-define="STAJ_TEST_AUDIO_BASE64=$fixture"
+      - name: Capture actual emulator screenshots for the Turkish listing
+        if: steps.kvm.outputs.ready == 'true'
+        uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808
+        env:
+          STAJ_STORE_SCREENSHOTS: ${{ runner.temp }}/play-screenshots
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb shell wm size 1080x1920
+            adb shell wm density 360
+            adb shell cmd uimode night no
+            cd android-flutter && flutter drive --driver=test_driver/store_screenshots.dart --target=integration_test/store_screenshots_test.dart -d emulator-5554 --no-pub
+      - name: Verify and normalize emulator screenshot files
+        if: steps.kvm.outputs.ready == 'true'
+        env:
+          STAJ_STORE_SCREENSHOTS: ${{ runner.temp }}/play-screenshots
+        run: |
+          python3 -m venv "$RUNNER_TEMP/screens-py"
+          "$RUNNER_TEMP/screens-py/bin/pip" install --quiet Pillow==11.3.0
+          "$RUNNER_TEMP/screens-py/bin/python" - <<'PY'
+          import os
+          from pathlib import Path
+          from PIL import Image
+          files = sorted(Path(os.environ['STAJ_STORE_SCREENSHOTS']).glob('*.png'))
+          assert len(files) == 5, f'Expected 5 genuine Android screenshots; got {len(files)}'
+          for file in files:
+              with Image.open(file) as original:
+                  assert original.width >= 1080 and original.height <= original.width * 2.3
+                  output = original.convert('RGB')
+              output.save(file, optimize=True)
+              assert file.stat().st_size <= 8 * 1024 * 1024
+              print(f'{file.name}: {output.width}x{output.height}, RGB')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.kvm.outputs.ready == 'true'
+        with:
+          name: staj-defteri-real-emulator-store-screenshots
+          path: ${{ runner.temp }}/play-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
