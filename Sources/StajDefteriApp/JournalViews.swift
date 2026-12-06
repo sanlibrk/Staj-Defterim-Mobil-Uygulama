@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 struct InternshipList: View {
     let journal: JournalModel
+    @State private var navigation = [UUID]()
     @State private var editor: Internship?
     @State private var pendingDeletion: Internship?
     @State private var showsPrivacy = false
@@ -11,7 +12,7 @@ struct InternshipList: View {
     @State private var failure: String?
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navigation) {
             Group {
                 if journal.isLoading {
                     ProgressView("Staj defteri açılıyor")
@@ -94,7 +95,14 @@ struct InternshipList: View {
                 Text("“\(internship.workplace)” stajı, günlük kayıtları, fotoğrafları ve ses notlarıyla birlikte silinecek.")
             }
         }
-        .task { await journal.open() }
+        .task {
+            await journal.open()
+            #if DEBUG
+            if StorePreview.screen != nil, let id = journal.internships.first?.id, navigation.isEmpty {
+                navigation = [id]
+            }
+            #endif
+        }
     }
 }
 
@@ -155,6 +163,13 @@ private struct InternshipDetail: View {
                 }
             }
         }
+        #if DEBUG
+        .task {
+            guard let screen = StorePreview.screen else { return }
+            if screen == "word" { showsExport = true }
+            if screen == "draft", let entry = internship.entries.first { entryEditor = entry }
+        }
+        #endif
         .navigationTitle(internship.workplace)
         .navigationBarTitleDisplayMode(.inline)
         .disabled(isDeleting)
@@ -226,10 +241,13 @@ private struct PrivacyView: View {
         NavigationStack {
             List {
                 Section("Cihazdaki kayıtlar") {
-                    Text("Staj bilgileriniz, günlükleriniz ve eklediğiniz fotoğraflar cihazdaki özel uygulama alanında saklanır. Uygulama bu klasörü iOS yedeklemelerinden hariç tutulması için işaretler.")
+                    Text("Staj bilgileriniz, günlükleriniz, fotoğraflarınız ve ses notlarınız cihazdaki özel uygulama alanında saklanır. Uygulama bu klasörü iOS yedeklemelerinden hariç tutulması için işaretler.")
                 }
                 Section("Fotoğraf ve kamera") {
                     Text("Fotoğraf seçici yalnızca sizin seçtiğiniz görselleri verir. Kamera izni, günlük için fotoğraf çekmek istediğinizde istenir.")
+                }
+                Section("Ses ve konuşma tanıma") {
+                    Text("Mikrofon yalnızca ses kaydı başlattığınızda kullanılır. Desteklenen cihazlarda Türkçe konuşma tanıma çevrimdışı yapılır; kayıtlar bir sunucuya gönderilmez. Bu destek yoksa kaydı dinleyip metni elle girebilirsiniz.")
                 }
                 Section("Word belgeleri ve silme") {
                     Text("Word belgesi cihazda hazırlanır. Dosyayı kaydedeceğiniz yeri veya alıcıyı paylaşım ekranında siz seçersiniz. Dışa aktardığınız kopyaları, kaydettiğiniz konumdan silebilirsiniz.")
@@ -276,3 +294,14 @@ extension View {
         }
     }
 }
+
+
+#if DEBUG
+/// Routes the simulator to real UI using the CI-owned synthetic journal. Not compiled into Release.
+enum StorePreview {
+    static var screen: String? {
+        let value = ProcessInfo.processInfo.environment["STAJ_STORE_CAPTURE"]
+        return ["detail", "draft", "word"].contains(value ?? "") ? value : nil
+    }
+}
+#endif

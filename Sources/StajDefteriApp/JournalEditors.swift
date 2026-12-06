@@ -264,6 +264,9 @@ struct EntryEditor: View {
             .alert(error: $failure)
             .discardChanges(isPresented: $showsDiscard, confirm: dismissEditor)
         }
+        #if DEBUG
+        .task { if StorePreview.screen == "draft" { showsDraft = true } }
+        #endif
         .interactiveDismissDisabled(entry != original || isBusy)
         .onDisappear { audio.stopPlaying() }
     }
