@@ -18,6 +18,9 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.CancellationException
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Activity-scoped voice notes. Audio is never uploaded or recorded in the background. */
 internal class VoiceNotes(
@@ -35,6 +38,8 @@ internal class VoiceNotes(
     private var startedAt = 0L
     private var player: MediaPlayer? = null
     private var playerPath: String? = null
+    private val speechWorker = Executors.newSingleThreadExecutor()
+    private var savedSpeechJob: AtomicBoolean? = null
 
     init {
         channel.setMethodCallHandler(this)
@@ -47,6 +52,11 @@ internal class VoiceNotes(
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "start" -> requestMicrophone(result, false)
+            "transcribeSaved" -> transcribeSaved(call.argument<String>("path"), result)
+            "cancelSavedTranscription" -> {
+                savedSpeechJob?.set(true)
+                result.success(null)
+            }
             "startDictation" -> {
                 if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)) {
                     result.error("dictation_unavailable", "Bu cihazda çevrim dışı konuşma tanıma yok. Kısa not yazabilir veya ses kaydı saklayabilirsiniz.", null)
@@ -93,7 +103,7 @@ internal class VoiceNotes(
     }
 
     private fun requestMicrophone(reply: MethodChannel.Result, dictation: Boolean) {
-        if (recorder != null || recognizer != null || permissionReply != null) {
+        if (recorder != null || recognizer != null || permissionReply != null || savedSpeechJob != null) {
             reply.error("recording_busy", "Başka bir ses kaydı yapılıyor.", null)
             return
         }
@@ -286,14 +296,64 @@ internal class VoiceNotes(
         channel.invokeMethod(if (data == null) "recordingInterrupted" else "recordingStopped", data)
     }
 
-    private fun play(raw: String?, reply: MethodChannel.Result) {
+    private fun readableAudio(raw: String?): File? {
         val file = try { raw?.let { File(it).canonicalFile } } catch (_: Exception) { null }
-        val allowed = try {
+        return try {
             val roots = listOf(buffer, File(activity.filesDir, "journal/audio"), File(activity.filesDir, "journal/picker-draft"))
-            file != null && file.extension == "m4a" && file.isFile &&
-                roots.any { file.path.startsWith(it.canonicalPath + File.separator) }
-        } catch (_: Exception) { false }
-        if (!allowed || file == null || recorder != null || recognizer != null) {
+            file?.takeIf { candidate -> candidate.extension == "m4a" && candidate.isFile &&
+                roots.any { candidate.path.startsWith(it.canonicalPath + File.separator) } }
+        } catch (_: Exception) { null }
+    }
+
+    private fun transcribeSaved(raw: String?, reply: MethodChannel.Result) {
+        val file = readableAudio(raw)
+        if (file == null) {
+            reply.error("saved_speech_missing", "Ses dosyası açılamadı.", null)
+            return
+        }
+        if (!foreground || recorder != null || recognizer != null || permissionReply != null || savedSpeechJob != null) {
+            reply.error("saved_speech_busy", "Önce devam eden ses işlemini bitirin.", null)
+            return
+        }
+        stopPlayback()
+        val cancel = AtomicBoolean(false)
+        savedSpeechJob = cancel
+        speechWorker.execute {
+            try {
+                val text = SavedSpeech(activity.applicationContext).transcribe(file, cancel)
+                activity.runOnUiThread {
+                    savedSpeechJob = null
+                    if (cancel.get()) reply.error("saved_speech_cancelled", "Dönüştürme iptal edildi.", null)
+                    else if (text.isEmpty()) reply.error("saved_speech_empty", "Kayıtta konuşma algılanmadı. Ses kaydınız korunuyor.", null)
+                    else reply.success(text)
+                }
+            } catch (_: CancellationException) {
+                activity.runOnUiThread {
+                    savedSpeechJob = null
+                    reply.error("saved_speech_cancelled", "Dönüştürme iptal edildi.", null)
+                }
+            } catch (_: SavedSpeech.RecordingTooLong) {
+                activity.runOnUiThread {
+                    savedSpeechJob = null
+                    reply.error("saved_speech_long", "Çevrim dışı dönüştürme 45 dakikaya kadar ses kayıtlarını destekler. Ses kaydınız korunuyor.", null)
+                }
+            } catch (_: Exception) {
+                activity.runOnUiThread {
+                    savedSpeechJob = null
+                    reply.error("saved_speech_failed", "Ses kaydı çevrim dışı dönüştürülemedi. Ses kaydınız korunuyor.", null)
+                }
+            } catch (_: LinkageError) {
+                activity.runOnUiThread {
+                    savedSpeechJob = null
+                    reply.error("saved_speech_failed", "Bu cihazda yerel ses dönüştürücüsü açılamadı. Ses kaydınız korunuyor.", null)
+                }
+            }
+        }
+    }
+
+    private fun play(raw: String?, reply: MethodChannel.Result) {
+        val file = readableAudio(raw)
+        if (file == null || recorder != null || recognizer != null || savedSpeechJob != null) {
             reply.error("playback_failed", "Ses kaydı açılamadı.", null)
             return
         }
@@ -343,6 +403,7 @@ internal class VoiceNotes(
 
     fun onPause() {
         foreground = false
+        savedSpeechJob?.set(true)
         if (recognizer != null) {
             cancelDictation()
             channel.invokeMethod("dictationCancelled", null)
@@ -356,6 +417,8 @@ internal class VoiceNotes(
 
     fun dispose() {
         channel.setMethodCallHandler(null)
+        savedSpeechJob?.set(true)
+        speechWorker.shutdownNow()
         cancelDictation()
         cancelRecording()
         stopPlayback()

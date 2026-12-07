@@ -6,6 +6,7 @@ Bu, iOS Staj Defteri'nin ayrı Android uygulamasıdır. Referans sürüm `e0a10c
 
 Doğrulanan araç zinciri Flutter 3.50.2 / Dart 3.14.2, JDK 21 ve Android SDK Platform 35 ve 36, NDK 28.2.13676358 ve proje bağımlılıklarının istediği Android CMake paketleri. Android paket kimliği `com.sanlibrk.stajdefteri`.
 
+    bash tool/prepare-offline-model.sh
     flutter pub get
     flutter analyze
     flutter test
@@ -20,7 +21,7 @@ Geliştirme APK'sı: `flutter build apk --debug`. Android cihazını bağladıkt
 
 - Türkçe staj bilgileri, tarih seçimi ve doğrulama; birden fazla staj; gün bazında dört düzenlenebilir günlük alanı. Aynı stajda aynı güne iki ayrı giriş kaydedilmez.
 - Günlük başına birden fazla yerel ses kaydı: başlat, durdur, iptal et, oynat, duraklat veya kaldır. Mikrofon yalnızca seçtiğiniz işlemde kullanılır; uygulama arka plana geçince kayıt biter. Günlüğü/stajı silmek bağlı sesleri de siler. Ses dosyaları Word’e gömülmez.
-- **Konuş ve yaz (çevrim dışı)** seçeneği, Android 12+ cihazdaki Türkçe çevrim dışı konuşma modeliyle canlı konuşmayı metne çevirir. Döküm düzenlenebilir. Cihazda gerekli model/hizmet yoksa uygulama buluta geçmez; kısa not yazma ve yerel ses kaydı çalışmaya devam eder. Kayıtlı ses dosyası bu yöntemle sonradan çözümlenmez.
+- **Konuş ve yaz (çevrim dışı)** seçeneği, Android 12+ cihazdaki Türkçe çevrim dışı konuşma modeliyle canlı konuşmayı metne çevirir. Döküm düzenlenebilir. Cihazda gerekli model/hizmet yoksa uygulama buluta geçmez; kısa not yazma ve yerel ses kaydı çalışmaya devam eder. Kayıtlı ses için **Metne dönüştür (çevrim dışı)** ayrı bir eylemdir: 45 dakikaya kadar yerel M4A kaydını uygulamayla gelen Vosk Türkçe modeliyle metne dönüştürür. Mikrofonu yeniden açmaz ve ses göndermez. Modelin ilk işlemi cihazda açılıp hazırlanıncaya kadar sürebilir; üretilen metni kontrol edin.
 - **Günlük taslağı oluştur**, kısa not ve düzenlenmiş dökümü mevcut yazının yanında gösterir. Önizlemeyi onaylamadan günlük metni değişmez; yeni bilgi üretilmez. Yöntem, sonuç ve öğrenilenler alanları korunur. Fotoğraf açıklamaları önizlemede ayrı gösterilir ve Word’de görsellerin altında kalır.
 - Birden fazla fotoğraf seçme, kamera uygulamasıyla çekim, açıklama yazma ve silme. Fotoğraf aktarma sırasında Android işlemi sonlandırırsa, uygulama yeniden açıldığında taslak ve seçiciden kurtarılabilen dosyalar geri yüklenir.
 - Özel cihaz depolaması, çevrim dışı kullanım, en iyi gayretle uygulama yedeklerinin dışlanması, başarılı silmelerden sonra sahipsiz fotoğrafları temizleme. Fotoğraflar içe alınırken EXIF konum bilgisi dahil metadata aktarılmaz.

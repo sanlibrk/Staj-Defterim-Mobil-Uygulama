@@ -698,7 +698,7 @@ class PrivacyPage extends StatelessWidget {
         const Group('Ses kaydı', [
           ListTile(
             title: Text(
-              'Mikrofon, ses kaydı veya canlı konuşma tanımayı siz başlattığınızda açılır. Konuşma tanıma yalnızca cihazın çevrim dışı hizmetini kullanır. Ses dosyaları gönderilmez ve Word belgesine eklenmez.',
+              'Mikrofon, ses kaydı veya canlı konuşma tanımayı siz başlattığınızda açılır. Canlı konuşma tanıma cihazın çevrim dışı hizmetini kullanır. Kayıtlı sesin dönüştürülmesi cihazdaki açık kaynak Vosk Türkçe modeliyle yapılır. Ses dosyaları gönderilmez ve Word belgesine eklenmez.',
             ),
           ),
         ]),
@@ -963,6 +963,7 @@ class _EntryEditorState extends EditorState<EntryEditor> {
   Timer? _timer;
   Stopwatch? _watch;
   bool recording = false;
+  String? transcribingSaved;
   bool voiceAction = false;
   String? playing;
   bool playbackPaused = false;
@@ -1289,6 +1290,61 @@ class _EntryEditorState extends EditorState<EntryEditor> {
     }
   }
 
+  Future<void> _transcribeVoice(_VoiceDraft item) async {
+    if (voiceAction || busy || microphoneActive) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      voiceAction = true;
+      transcribingSaved = item.note.id;
+    });
+    try {
+      await _stopVoicePlayback();
+      final text = (await _voice.transcribeSaved(
+        item.staged ?? widget.journal.audioFile(item.note.id),
+      )).trim();
+      if (!mounted || text.isEmpty) return;
+      setState(() {
+        dictation.text = [
+          if (dictation.text.trim().isNotEmpty) dictation.text.trimRight(),
+          text,
+        ].join('\n');
+      });
+      try {
+        await _writeDraft();
+      } catch (_) {
+        // The user can still edit or explicitly save the visible transcript.
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Konuşma dökümü eklendi. Taslağa uygulamadan önce metni kontrol edin.',
+            ),
+          ),
+        );
+      }
+    } on PlatformException catch (error) {
+      if (error.code != 'saved_speech_cancelled') await _voiceFailure(error);
+    } catch (error) {
+      await _voiceFailure(error);
+    } finally {
+      if (mounted) {
+        setState(() {
+          voiceAction = false;
+          transcribingSaved = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _cancelSavedTranscription() async {
+    try {
+      await _voice.cancelSavedTranscription();
+    } catch (error) {
+      await _voiceFailure(error);
+    }
+  }
+
   Future<void> _stopVoicePlayback() async {
     if (playing == null) return;
     try {
@@ -1451,6 +1507,9 @@ class _EntryEditorState extends EditorState<EntryEditor> {
     dictation.dispose();
     unawaited(_voiceEvents?.cancel());
     if (recording) unawaited(_voice.cancel().catchError((Object _) {}));
+    if (transcribingSaved != null) {
+      unawaited(_voice.cancelSavedTranscription().catchError((Object _) {}));
+    }
     if (playing != null) {
       unawaited(_voice.stopPlayback().catchError((Object _) {}));
     }
@@ -1609,7 +1668,7 @@ class _EntryEditorState extends EditorState<EntryEditor> {
           ),
         ],
         footer: const Text(
-          'Konuş ve yaz canlı konuşmayı metne çevirir; kaydedilmiş ses dosyalarını çözmez. Taslak Word’e girmeden önce onu inceleyip Ne yaptım alanına uygulayın.',
+          'Konuş ve yaz canlı konuşmayı metne çevirir. Kaydettiğiniz bir ses için Ses kayıtları bölümündeki Metne dönüştür seçeneğini kullanın. Word’e eklemek için taslağı inceleyin ve uygulayın.',
         ),
       ),
       for (var i = 0; i < fields.length; i++)
@@ -1690,24 +1749,47 @@ class _EntryEditorState extends EditorState<EntryEditor> {
   Widget _voiceRow(_VoiceDraft item, int index) {
     final active = playing == item.note.id && !playbackPaused;
     final unavailable = busy || microphoneActive || voiceAction;
-    return ListTile(
+    final converting = transcribingSaved == item.note.id;
+    return Column(
       key: ValueKey(item.note.id),
-      title: Text('Ses kaydı $index'),
-      subtitle: Text(voiceDuration(item.note.durationMs)),
-      leading: IconButton(
-        tooltip: active
-            ? '$index. ses kaydını duraklat'
-            : '$index. ses kaydını oynat',
-        onPressed: unavailable ? null : () => _playVoice(item),
-        icon: Icon(
-          active ? Icons.pause_circle_outline : Icons.play_circle_outline,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListTile(
+          title: Text('Ses kaydı $index'),
+          subtitle: Text(voiceDuration(item.note.durationMs)),
+          leading: IconButton(
+            tooltip: active
+                ? '$index. ses kaydını duraklat'
+                : '$index. ses kaydını oynat',
+            onPressed: unavailable ? null : () => _playVoice(item),
+            icon: Icon(
+              active ? Icons.pause_circle_outline : Icons.play_circle_outline,
+            ),
+          ),
+          trailing: IconButton(
+            tooltip: '$index. ses kaydını kaldır',
+            onPressed: unavailable ? null : () => _removeVoice(item, index),
+            icon: const Icon(Icons.delete_outline),
+          ),
         ),
-      ),
-      trailing: IconButton(
-        tooltip: '$index. ses kaydını kaldır',
-        onPressed: unavailable ? null : () => _removeVoice(item, index),
-        icon: const Icon(Icons.delete_outline),
-      ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: converting
+              ? TextButton.icon(
+                  onPressed: _cancelSavedTranscription,
+                  icon: const SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  label: const Text('Metne dönüştürülüyor · İptal et'),
+                )
+              : TextButton.icon(
+                  onPressed: unavailable ? null : () => _transcribeVoice(item),
+                  icon: const Icon(Icons.text_snippet_outlined),
+                  label: const Text('Metne dönüştür (çevrim dışı)'),
+                ),
+        ),
+      ],
     );
   }
 

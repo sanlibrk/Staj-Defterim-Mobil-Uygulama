@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.security.MessageDigest
 
 plugins {
     id("com.android.application")
@@ -57,6 +58,7 @@ android {
         release {
             // Deliberately no debug-signing fallback.
             if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }
@@ -70,3 +72,31 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+
+dependencies {
+    implementation("com.alphacephei:vosk-android:0.3.75")
+}
+
+val verifyOfflineTurkishModel by tasks.registering {
+    val model = layout.projectDirectory.file("src/main/assets/offline-tr-model.zip")
+    inputs.file(model).optional()
+    doLast {
+        val file = model.asFile
+        check(file.isFile) { "Run bash tool/prepare-offline-model.sh from android-flutter before Android builds." }
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val size = input.read(buffer)
+                if (size < 0) break
+                digest.update(buffer, 0, size)
+            }
+        }
+        val actual = digest.digest().joinToString("") { "%02x".format(it) }
+        check(actual == "8c8d07cec1bce31add14967c16891c84152cdf76d391e33c08278119b9ea96e5") {
+            "Turkish speech model SHA-256 does not match the pinned archive."
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(verifyOfflineTurkishModel) }

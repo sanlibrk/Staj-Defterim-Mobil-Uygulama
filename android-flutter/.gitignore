@@ -53,3 +53,7 @@ app.*.map.json
 *.jks
 *.apk
 *.aab
+
+# Immutable Apache 2.0 Turkish speech model prepared with tool/prepare-offline-model.sh
+/android/app/src/main/assets/offline-tr-model.zip
+/android/app/src/main/assets/offline-tr.*
