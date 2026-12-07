@@ -6,7 +6,7 @@ Staj Defteri, öğrencilerin staj bilgilerini ve günlük çalışmalarını kay
 
 | Platform | İstemci ve kaynak | Doğrulama / durum |
 | --- | --- | --- |
-| iOS / iPadOS 17+ | [SwiftUI uygulaması](Sources/StajDefteriApp) · [Xcode projesi](StajDefteri.xcodeproj) | **1.0 (1), Apple inceleme kuyruğunda.** İmzalı paket 7 Aralık 2026’da App Review’a gönderildi; uygulama henüz mağazada değil. Sesli not, desteklenen cihazlarda yerel Türkçe konuşma dökümü ve günlük taslağı için [inceleme sürümüne](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809) bakın. |
+| iOS / iPadOS 17+ | [SwiftUI uygulaması](Sources/StajDefteriApp) · [Xcode projesi](StajDefteri.xcodeproj) | **1.0 (1), Apple’ın istediği ek inceleme bilgileri bekleniyor.** İmzalı paket 7 Aralık 2026’da App Review’a gönderildi; uygulama henüz mağazada değil. Sesli not, desteklenen cihazlarda yerel Türkçe konuşma dökümü ve günlük taslağı için [inceleme sürümüne](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809) bakın. |
 | Android 7.0+ | [Flutter uygulaması ve kurulum](android-flutter/README.md) · [Google Play hazırlığı](android-flutter/docs/yayin.md) | Yerel staj ve günlük kayıtları, açıklamalı fotoğraflar, ses kaydı, desteklenen cihazlarda canlı Türkçe dikte, düzenlenebilir taslak ve DOCX. 14 otomatik test geçti; deneme APK’sı var, Google Play yayını yoktur. |
 
 Android projesi kendi klasöründen derlenir; aşağıdaki iOS kurulum adımları ve kaynak düzeni değişmez. Her iki istemcide Word çıktısına metin ve açıklamalı fotoğraflar aktarılır; ham ses eklenmez.
@@ -17,7 +17,7 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 
 - [Ayrıntılı proje raporu (PDF)](docs/ders/Staj-Defterim-Proje-Raporu.pdf) · [GitHub’da okunabilir metin](docs/ders/Staj-Defterim-Proje-Raporu.md)
 - [Ders sunumu (PDF)](docs/ders/Staj-Defterim-Ders-Sunumu.pdf)
-- **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** iOS 1.0 (1) Apple’a gönderildi ve **Waiting for Review** olarak doğrulandı. Onay ve mağazada yayımlanma, başvuru gönderiminden ayrı aşamalardır. Android yayını bu teslim kapsamında değildir.
+- **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** iOS 1.0 (1) incelemeye gönderildi. Apple 2.1 kapsamında fiziksel iPhone ekran kaydı ve ek bilgi istedi; mağaza yayını yapılmadı. Android yayını bu teslim kapsamında değildir.
 
 ## Kullanım
 
