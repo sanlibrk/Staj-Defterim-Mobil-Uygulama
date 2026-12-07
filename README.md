@@ -6,18 +6,19 @@ Staj Defteri, öğrencilerin staj bilgilerini ve günlük çalışmalarını kay
 
 | Platform | İstemci ve kaynak | Doğrulama / durum |
 | --- | --- | --- |
-| iOS / iPadOS 17+ | [SwiftUI uygulaması](Sources/StajDefteriApp) · [Xcode projesi](StajDefteri.xcodeproj) | **1.0 (1), Apple’ın istediği ek inceleme bilgileri bekleniyor.** İmzalı paket 7 Aralık 2026’da App Review’a gönderildi; uygulama henüz mağazada değil. Sesli not, desteklenen cihazlarda yerel Türkçe konuşma dökümü ve günlük taslağı için [inceleme sürümüne](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809) bakın. |
+| iOS / iPadOS 17+ | [SwiftUI uygulaması](Sources/StajDefteriApp) · [Xcode projesi](StajDefteri.xcodeproj) | **1.0 (1), Apple inceleme sırasında.** 7 Aralık 2026’da fiziksel iPhone videosu ve 2.1 yanıtıyla yeniden gönderildi; henüz mağazada değil. Sesli not, desteklenen cihazlarda yerel Türkçe konuşma dökümü ve günlük taslağı için [inceleme sürümüne](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809) bakın. |
 | Android 7.0+ | [Flutter uygulaması ve kurulum](android-flutter/README.md) · [Google Play hazırlığı](android-flutter/docs/yayin.md) | Yerel staj ve günlük kayıtları, açıklamalı fotoğraflar, ses kaydı, desteklenen cihazlarda canlı Türkçe dikte, düzenlenebilir taslak ve DOCX. 14 otomatik test geçti; deneme APK’sı var, Google Play yayını yoktur. |
 
 Android projesi kendi klasöründen derlenir; aşağıdaki iOS kurulum adımları ve kaynak düzeni değişmez. Her iki istemcide Word çıktısına metin ve açıklamalı fotoğraflar aktarılır; ham ses eklenmez.
 
 ## Mobil Uygulama Geliştirme dersi: proje raporu ve sunum
 
-Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğrencinin son söz sahibi olduğu düzenlenebilir bir Word raporuna dönüştürmek için geliştirildi. Bu çalışma problem tanımını, çevrimdışı veri modelini, günlük taslağı ile DOCX çıktısını ve iOS sürümünün GitHub Actions’tan App Store Connect’e uzanan yolunu belgeliyor.
+Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğrencinin son söz sahibi olduğu düzenlenebilir bir Word raporuna dönüştürmek için geliştirildi. Bu çalışma problem tanımını, çevrimdışı veri modelini, günlük taslağı ile DOCX çıktısını ve iOS sürümünün GitHub Actions’tan App Store Connect’e uzanan yolunu belgeliyor. İlk başvurunun ardından Apple’ın istediği fiziksel cihaz kanıtı, Windows’tan kurulum ve ikinci başvuru ayrıca vaka incelemesi olarak anlatıldı.
 
 - [Ayrıntılı proje raporu (PDF)](docs/ders/Staj-Defterim-Proje-Raporu.pdf) · [GitHub’da okunabilir metin](docs/ders/Staj-Defterim-Proje-Raporu.md)
-- [Ders sunumu (PDF)](docs/ders/Staj-Defterim-Ders-Sunumu.pdf)
-- **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** iOS 1.0 (1) incelemeye gönderildi. Apple 2.1 kapsamında fiziksel iPhone ekran kaydı ve ek bilgi istedi; mağaza yayını yapılmadı. Android yayını bu teslim kapsamında değildir.
+- [Ders sunumu (PDF)](docs/ders/Staj-Defterim-Ders-Sunumu.pdf) · [Düzenlenebilir rapor (Word)](docs/ders/Staj-Defterim-Proje-Raporu.docx)
+- [Fikirden yeniden incelemeye: geliştirme ve yayın vaka incelemesi](docs/ders/PROJE-SURECI.md)
+- **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** İlk gönderimde Apple 2.1 kapsamında fiziksel video ve ek bilgi istedi. Yanıt ve video eklendi; 7 Aralık 2026’da aynı sürüm yeniden incelemeye gönderildi. Durum **Waiting for Review**; mağaza yayını yok. Android yayını bu teslim kapsamında değildir.
 
 ## Kullanım
 
@@ -43,7 +44,8 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 | Swift paket testleri | Linux ve GitHub'ın macOS çalıştırıcısında **7/7 geçti**. Kayıtları yeniden açma, düzenleme, silme, yazma hatasından sonra tekrar deneme, takvim tarihi, DOCX yapısı ve güncel kayıtlardan dışa aktarım sınandı. |
 | Microsoft Word | Swift'in ürettiği örnek DOCX Windows'ta Word ile açıldı. Kapak ve iki günlük üç sayfada görüntülendi. Gömülü fotoğraflar ve açıklamalar incelendi. Günlük metni düzenlendi ve yeniden açıldığında değişikliğin korunduğu doğrulandı. |
 | iOS arşiv derlemesi | Xcode ile imzasız iOS Release arşivi oluşturuldu. Arşivdeki uygulama bilgileri ve varlık kataloğu kontrol edildi. |
-| iPhone simülatörü | iPhone 17 simülatöründe Debug derlemesi kuruldu, başlatıldı ve açılışın ardından çalıştığı doğrulandı. Fiziksel cihaz kontrolleri aşağıdadır. |
+| Fiziksel iPhone 16, iOS 1.0 (1) kaynak adayı | Uygulama açılışı, tarihli günlük, kamera, Türkçe ses notu dökümü, taslak ve Word belgesi üretimi gerçek aygıtta gösterildi. Tüm cihazlar ve izin kombinasyonları doğrulanmış değildir. |
+| iPhone simülatörü | iPhone 17 simülatöründe Debug derlemesi kuruldu, başlatıldı ve açılışın ardından çalıştığı doğrulandı. Genişletilmiş cihaz kontrol listesi aşağıdadır. |
 
 [Swift testleri](Tests/StajDefteriCoreTests) · [iOS CI sonuçları](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/workflows/ios.yml)
 

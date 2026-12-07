@@ -9,13 +9,13 @@
 
 Staj öğrencileri gün içinde kısa notlar ve fotoğraflar toplar; teslim sırasında bu malzemeyi tekrar düzenlemesi, doğru günlerle eşleştirmesi ve düzenlenebilir bir belge hazırlaması gerekir. Staj Defterim, bu iki işi aynı akışta birleştiren çevrimdışı bir mobil uygulamadır. Öğrenci stajını tanımlar, tarihli kayıt oluşturur, metin ve açıklamalı fotoğraf ekler, isterse ses kaydeder ve desteklenen cihazlarda Türkçe döküm alır. Kullanıcı taslağı denetler ve seçilen stajın günlüklerini Word belgesine aktarır.
 
-iOS istemcisi SwiftUI ile, temel veri ve belge işlevleri Foundation tabanlı Swift paketiyle geliştirildi. Kayıt ve belge davranışı otomatik testlerle, temel mobil akışlar simülatörle, bir örnek belge Microsoft Word ile değerlendirildi. Fiziksel cihazda mikrofon, kamera, tanıma doğruluğu ve erişilebilirlik kapsamlı biçimde ölçülmedi. İmzalı 1.0 (1) paketi App Store Connect’e teslim edildi; 7 Aralık 2026 itibarıyla durum **Waiting for Review**. Bu rapor onay veya yayın gerçekleştiğini ileri sürmez.
+iOS istemcisi SwiftUI ile, temel veri ve belge işlevleri Foundation tabanlı Swift paketiyle geliştirildi. Kayıt ve belge davranışı otomatik testlerle, temel mobil akışlar simülatörle, bir örnek belge Microsoft Word ile değerlendirildi. Apple’ın 2.1 ek bilgi talebi sonrasında aynı sürümün temel akışı fiziksel iPhone’da gösterildi. Kamera, mikrofon ve cihaz içi tanıma tek akışta gözlendi; doğruluk ve erişilebilirlik kapsamlı biçimde ölçülmedi. 1.0 (1), fiziksel kayıt ve yazılı yanıtla 7 Aralık 2026’da yeniden gönderildi; durum **Waiting for Review**. Onay ve yayın doğrulanmadı.
 
 **Anahtar sözcükler:** SwiftUI, çevrimdışı saklama, konuşma dökümü, DOCX, App Store Connect.
 
 ### Okuma haritası
 
-1. Problem ve proje hedefi · 2. Gereksinimler ve örnek akış · 3. Mimari ve veri modeli · 4. Ses, fotoğraf, taslak ve mahremiyet · 5. Word üretimi · 6. Doğrulama · 7. App Store hazırlığı ve imzalama · 8. İnceleme başvurusu ve durum · 9. Sonuç ve kaynaklar.
+1. Problem ve proje hedefi · 2. Gereksinimler ve örnek akış · 3. Mimari ve veri modeli · 4. Ses, fotoğraf, taslak ve mahremiyet · 5. Word üretimi · 6. Doğrulama · 7. App Store hazırlığı ve imzalama · 8. İnceleme başvurusu ve durum · 9. Sonuç ve kaynaklar. Süreç incelemesi: 10. İlk fikirden başvuruya · 11. Apple 2.1 · 12. Fiziksel iPhone kurulumu · 13. Kayıt ve yeniden gönderim.
 
 ## 1. Problem ve proje hedefi
 
@@ -90,7 +90,7 @@ Taslak, öğrencinin kısa girdisini günlük alanlarına düzenlemeye yardım e
 
 ### 4.4 İlk sürümün mahremiyet sınırı
 
-İlk sürümde hesap, reklam veya kullanım analitiği yoktur; App Store gizlilik beyanı geliştiricinin veri toplamadığını belirtir. Bu, cihazda hiçbir bilgi tutulmadığı anlamına gelmez. Uygulama işlev için staj günlüğünü cihazda saklar. İşletim sistemi yedekleri ve kullanıcının ayrıca kaydettiği DOCX kopyaları kendi ayarlarına bağlıdır. Ekran görüntülerinde, testlerde ve ders örneğinde gerçek öğrenci veya kurum verisi kullanılmadı [5, 7].
+İlk sürümde hesap, reklam veya kullanım analitiği yoktur; App Store gizlilik beyanı geliştiricinin veri toplamadığını belirtir. Bu, cihazda hiçbir bilgi tutulmadığı anlamına gelmez. Uygulama işlev için staj günlüğünü cihazda saklar. İşletim sistemi yedekleri ve kullanıcının ayrıca kaydettiği DOCX kopyaları kendi ayarlarına bağlıdır. Mağaza ekran görüntülerinde ve ders örneğinde sentetik veri kullanıldı. Fiziksel inceleme kaydı ayrıca mahremiyet kontrolünden geçti; ilk çekim paylaşılmadı [5, 7, bölüm 13].
 
 ## 5. Word (DOCX) üretimi
 
@@ -129,7 +129,7 @@ Depoyu indirip StajDefteri.xcodeproj projesini Xcode’da açın. Desteklenen bi
 
 ### 6.3 Sınırlar ve ek test planı
 
-Fiziksel cihazla mikrofon, kamera ve uzun kayıt testleri uygulanmadı. Farklı gürültü koşullarında tanıma doğruluğu; VoiceOver; büyük metin; farklı iPad yönleri; tüm iOS 17+ sürümleri; bellek ve aşırı büyük rapor performansı için genellenmiş sonuç yoktur. Ek testte izinleri önce reddetmek, sonradan vermek, desteklenmeyen tanımayla yazılı geri dönüşü kontrol etmek ve Word kopyasını ikinci bir cihazda açmak önceliklidir. Android’de yerel kayıt ve destekli canlı Türkçe dikte vardır; kaydedilmiş sesi sonradan dökme, iOS ile eşdeğer değildir. Google Play yayını bu teslim kesitinde yoktur.
+İlk başvuru öncesi simülatör ağırlıklı sınama yapıldı. Apple 2.1 yanıtı için sonradan bir iPhone’da mikrofon, Türkçe döküm, kamera, günlük ve DOCX üretimi tek bir akışta gözlendi (bölüm 13). Uzun kayıt dayanımı nicel olarak ölçülmedi. Farklı gürültü koşullarında tanıma doğruluğu; VoiceOver; büyük metin; farklı iPad yönleri; tüm iOS 17+ sürümleri; bellek ve aşırı büyük rapor performansı için genellenmiş sonuç yoktur. Ek testte izinleri önce reddetmek, sonradan vermek, desteklenmeyen tanımayla yazılı geri dönüşü kontrol etmek ve Word kopyasını ikinci bir cihazda açmak önceliklidir. Android’de yerel kayıt ve destekli canlı Türkçe dikte vardır; kaydedilmiş sesi sonradan dökme, iOS ile eşdeğer değildir. Google Play yayını bu teslim kesitinde yoktur.
 
 ## 7. App Store hazırlığı ve imzalama
 
@@ -161,7 +161,7 @@ Apple dağıtım sertifikası geliştirici kimliğini, App Store profili ise ilg
 
 ### 8.2 Kesit · 7 Aralık 2026
 
-**Doğrulandı:** İmzalı 1.0 (1) teslim edildi ve inceleme için kuyruğa alındı. **Bekleniyor:** Apple incelemesinin başlaması/bitmesi, olası değişiklik talepleri ve onay. **Doğrulanmadı:** Mağazada görünürlük veya indirme. Apple onayından sonra dağıtım seçenekleri ve gerçek mağaza görünürlüğü kontrol edilir. Mağaza bağlantısı, ürün gerçekten görünür olduğunda belirtilir. Bu rapor takip edilmesi gereken durumları tamamlanmış iş olarak kaydetmez [9, 10].
+**Doğrulandı:** İlk incelemede Apple 2.1 kapsamında ek bilgi ve fiziksel cihaz videosu istedi. Aynı 1.0 (1), gerçek iPhone kaydı ve yedi maddelik yanıtla 7 Aralık 2026’da ikinci kez gönderildi; **Waiting for Review** gözlendi. **Bekleniyor:** Yeni inceleme kararı. **Doğrulanmadı:** Onay, mağaza görünürlüğü ve indirme. Bu olay dizisi ve dayanakları bölüm 10–13’te ayrıntılandırılmıştır [9–12].
 
 ### 8.3 SDK uyarısının anlamı
 
@@ -190,4 +190,90 @@ Staj Defterim, saha notu ile düzenlenebilir teslim belgesi arasına tekrarlanab
 - **[9]** [Apple · App Review](https://developer.apple.com/app-store/review/)
 - **[10]** [Apple · Upcoming Requirements](https://developer.apple.com/news/upcoming-requirements/)
 
+- **[11]** [Apple · Reply to App Review messages](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/reply-to-app-review-messages/)
+- **[12]** [Apple · App and submission statuses](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-submission-statuses/)
+- **[13]** [Apple · Enabling Developer Mode on a device](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
+- **[14]** [Apple · Create a development provisioning profile](https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile/)
+
 Başvuru durumu ve SDK e-postası proje hesabında gözlenen birincil olaylardır. Özel panel ve e-posta içerikleri burada yayımlanmamıştır.
+
+## 10. İlk fikirden ilk başvuruya izlenebilirlik
+
+### 10.1 Problem, tasarım kararı ve kabul ölçütü
+
+Gözlenen başlangıç problemi, staj sırasında dağınık toplanan notların ve fotoğrafların teslimden önce doğru günlerle yeniden eşleştirilmesidir. Çözümün kapsamı genel bir not defteri yerine staja özgü veri modeliyle sınırlandı: bir staj, takvim günleri ve her güne bağlı açıklamalı ekler. Doğrulanabilir kabul ölçütü, kaydın yeniden açıldığında doğru tarihle görünmesi ve o günün içeriğinin Word’de düzenlenebilir olarak bulunmasıydı. Hesap ve bulut eşitleme eklenmemesi çevrimdışı kullanım ve verinin geliştiriciye gitmemesi hedefleriyle uyumludur; karşılığında cihazlar arasında otomatik aktarım sunulmaz.
+
+### 10.2 Geliştirme sırası ve alternatifler
+
+İlk çekirdek stajı, tarihli günlüğü, görseli ve Word çıktısını bağladı. Ses kaydı, cihazda Türkçe tanıma ve düzenlenebilir taslak daha sonra eklendi. Ham ses ile kullanıcı tarafından kabul edilen döküm ayrıldı; belgeye yalnızca onaylanan metin ve ilgili görseller aktarılır. Bu tasarımın işlevsel amacı yeniden yazmayı azaltmaktır; zaman kazancı deneysel olarak ölçülmedi. Çekirdek ile SwiftUI arayüzünün ayrılması, kayıt, tarih ve DOCX kurallarını simülatör olmadan test etmeyi sağladı [1–4].
+
+### 10.3 Testten mağaza adayına geçiş
+
+Kaynak ve çekirdek testleri, simülatörde mobil akış ve Word’de belgeyi yeniden açma birbirini tamamlayan üç kanıttır. Belge kontrolü, XML’in üretilmesinin tek başına Word’de doğru görünüm ve düzenleme anlamına gelmediğini sınadı. Mağaza hazırlığında aynı adaydan gerçek uygulama ekranları simülatörde sentetik verilerle üretildi; ürün metni, destek/gizlilik bağlantıları, yaş derecelendirmesi ve fiyat App Store Connect’e kaydedildi. Kişisel Mac bulunmadığından macOS CI arşivi kullanıldı. Dağıtım imzasından sonra yükleme ve sunucu işlemesi doğrulandı; işlenen derleme sürüm kaydına seçilmeden incelemeye başvurulmadı [5–9].
+
+### 10.4 Yükleme bildirimi ve inceleme kararı
+
+SDK uyarısı, ilk yüklemenin tamamlandığına ilişkin teknik bildirimle birlikte geldi; uygulamanın işlevlerini değerlendiren 2.1 inceleme kararı daha sonra ayrı bir kanaldan geldi. Bu iki olayın birbirinden ayrılması, gereksiz yeniden derlemeyi önledi. İlk başvuruyla kabul edilen dosya ile sonraki başvuruya eklenen ekran kaydı da farklı ürünlerdir: ilki çalıştırılabilir paket, ikincisi aynı sürümün kullanımını anlatan kanıttır.
+
+## 11. Apple 2.1 geri bildirimi ve yanıt planı
+
+### 11.1 İlk değerlendirmede ne oldu?
+
+İmzalı iOS/iPadOS **1.0 (1)** App Store Connect’e yüklendi ve ilk incelemeye alındı. Apple panele **Guideline 2.1 – Information Needed – New App Submission** gerekçesiyle bu başvuruyu reddedilmiş olarak kaydetti. Bildirim ek bilgi ve gerçek cihazdaki olağan iş akışının videosunu istiyordu. Bu, yeni bir SDK uyarısı değildi; kaldırılması istenen bir özellik veya doğrulanmış uygulama hatası olarak yorumlanmadı. Daha önce hazırlanan simülatör mağaza görselleri işlevsel ekranları tanıtıyordu, ancak fiziksel kayıt koşulunu sağlayamıyordu [9, 11, 12].
+
+### 11.2 Yedi bilgi başlığı
+
+Yazılı yanıt, inceleme iletisindeki başlıkları sırayla karşıladı:
+
+1. **Fiziksel cihaz kanıtı:** iPhone’da uygulamanın başlatılmasıyla başlayan gerçek ekran kaydı ve olağan iş akışı. Telefon modeli iPhone 16 olarak kaydedildi; doğrulanmamış işletim sistemi sürümü rapora yazılmadı.
+2. **Amaç ve kitle:** Staj öğrencilerinin not ve fotoğraflarını tarihli kayıtlara, ardından düzenlenebilir okul raporuna dönüştürme.
+3. **Kurulum ve inceleme yolu:** Örnek staj ve günlük oluşturma, kayıt ve DOCX üretimi için kimlik bilgisi, hesap veya örnek dosya gerekmediği.
+4. **Hizmet ve araçlar:** Kaydın ve belge üretiminin cihaz içi olduğu, isteğe bağlı Türkçe tanımanın desteklenen cihazda Apple Speech ile çevrimdışı yürüdüğü, kamera ve fotoğraf erişiminin kullanıcı tarafından başlatıldığı.
+5. **Bölgesel davranış:** Temel işlevlerin mağaza bölgeleri arasında değişmediği, ilk arayüzün Türkçe ve tanımanın cihaz desteğine bağlı olduğu.
+6. **Düzenlemeye tabi veya korumalı içerik:** Uygulamanın düzenlemeye tabi hizmet veya dağıtılan üçüncü taraf korumalı içerik sunmadığı. Özel günlük verisinin genel bir paylaşım akışı olmadığı.
+7. **Satın alma:** İlk sürüm ücretsiz ve reklamsız; uygulama içi satın alma ve abonelik yok.
+
+### 11.3 Kanıtın nereye konacağı
+
+Apple, yanıtı mevcut inceleme konuşmasında ve gelecekte erişilebilmesi için sürümün **App Review Information → Notes** alanında istedi. Kanıt paketi, özel inceleme iletişimi için tasarlandı; öğretim raporuna veya herkese açık depoya ham medya alınmadı.
+
+## 12. Fiziksel iPhone’a kurulum
+
+### 12.1 İlk dağıtım yolunun denenmesi
+
+Mevcut 1.0 (1) derlemesi kurulum için yalnızca ilgili iç test grubuna eklendi. App Store Connect davet durumunu gösterdi. Ancak bir yeniden gönderime rağmen davetin posta kutusuna ulaştığı doğrulanamadı. Panelde “davet edildi” görünmesinin e-posta teslimi veya cihaz kurulumu anlamına gelmediği burada ortaya çıktı. Fiziksel inceleme kanıtı gecikmesin diye mevcut sertifikaları ve mağaza adayını değiştirmeyen cihaz odaklı yol seçildi.
+
+### 12.2 Kayıt ve imza için iki ayrı yetki
+
+Kullanıcının iPhone’u cihaz kayıt akışıyla doğrulandı ve Apple Developer hesabına kaydedildi. İzin verilen App Store dağıtım sertifikası kotası doluydu; var olan dağıtım sertifikaları iptal edilmedi. Yerel olarak oluşturulan sertifika isteğiyle ayrı **Apple Development** sertifikası alındı. Ardından yalnızca bu uygulama kimliği ve doğrulanmış iPhone’u içeren geliştirme sağlama profili oluşturuldu. Cihazın hesaba kaydı tek başına kurulum değildir; profil ve imza cihaza hangi uygulamanın kurulabileceğini belirler [13, 14].
+
+### 12.3 Adayın doğrulanması ve güvenli teslimi
+
+Aynı 1.0 (1) adayının macOS CI tarafından üretilmiş iPhoneOS arm64 ikilisi kullanıldı; işlevsel kaynak değiştirilmedi. Yerel imzalamada sertifika ile anahtarın, uygulama kimliği ile profilin eşleşmesi; IPA arşivinin ve profil imzasının bütünlüğü kontrol edildi. İmzalı dosya kullanıcıya özel kanaldan iletildi. Profili içeren paketin herkese açık yayımlanması gereksizdi. Bu test IPA’sı Apple’a daha önce teslim edilmiş dağıtım IPA’sının yerine yüklenmedi; yalnızca doğrulanmış cihazda gösterim için kullanıldı.
+
+### 12.4 Windows + USB ve Developer Mode
+
+iPhone veri aktarabilen USB-C kablosuyla Windows’a bağlandı, kilidi açık tutuldu ve bilgisayara güven verildi. Apple Aygıtları’nda görülen telefon, MSYS2 **UCRT64** ortamındaki **ideviceinstaller** ile hedeflendi. Kurulum aracının önceden yüklenmesi ile IPA’nın Windows’un İndirilenler klasörüne kaydedilmesi ayrı gereksinimlerdi: “komut bulunamadı” ve “dosya yok” mesajları, aracın ve dosyanın varlığı ayrı kontrol edilerek teşhis edildi. Dosya doğru klasöre kaydedilip kurulum yeniden çalıştırıldığında uygulama simgesi göründü.
+
+iPhone ilk açılışta geliştirme imzası için **Ayarlar → Gizlilik ve Güvenlik → Geliştirici Modu** istedi. Cihaz yeniden başlatıldı, ikinci onay kullanıcı tarafından verildi ve uygulama fiziksel iPhone’da açıldı. Bu adım geliştirici imzalı test paketine özgüdür; App Store’dan normal kurulum yapacak öğrencilerden Geliştirici Modu açmaları istenmez [13].
+
+## 13. Ekran kaydı, yeniden gönderim ve sınırlar
+
+### 13.1 Kayıt üretimi ve seçim
+
+İlk kayıt yaklaşık **6 dakika 27 saniye** sürdü; açılışı, günlük akışını ve Word çıktısını gösterse de kişisel öğrenci bilgisi, özel bildirim ve fotoğraf arşivi görünüyordu. Bu kayıt Apple’a iletilmedi. Tekrar çekim daha kısa bir akışa odaklandı; öğrenci numarası yerine örnek numara kullanıldı, özel bildirim gösterilmedi. İkinci kayıtta başlatma, staj tanımı, tarihli günlük, ses notunun Türkçe metne dönüşmesi, kameradan örnek görsel, taslak, kayıt ve Word belgesinin hazırlanması bulunuyordu. Dosya, erişimi kısıtlı özel klasör üzerinden alındı.
+
+### 13.2 Mahremiyet ve medya doğrulaması
+
+Yüklemeden önce dosyanın açılabildiği, başlatma ve farklı işlem basamaklarının görüldüğü, Word belgesi hazır ekranına varıldığı doğrulandı. Paylaşım ekranının kişisel kişi önerileri gösterdiği fark edildi. İnceleme kopyası bu ekran açılmadan önce bitirildi. Uygulama içindeki adımlar kesilmeden yaklaşık **2 dakika 21 saniye** korundu; ayrı ses kanalı ve üst veriler aktarılmadı. Konuşmanın döküldüğü adım arayüzde görülebiliyordu. Fiziksel kayıt mağaza tanıtım videosu yerine geçirilmedi ve inceleme eki halka açılmadı.
+
+### 13.3 Panelde izlenen işlem sırası
+
+1. Mevcut **2.1** inceleme konuşması açıldı. Yedi başlıklı İngilizce açıklama yazıldı ve fiziksel iPhone kaydı eklendi.
+2. Gönderimden sonra ikinci iletinin ve video dosyası adının konuşmada göründüğü doğrulandı.
+3. Aynı açıklamalar sürümün **App Review Information → Notes** alanına işlendi ve video bu bölümün inceleme ekine de eklendi. Ek ve not ayrı ayrı doğrulandı. İnceleme kanıtı mağaza görsellerinin veya mevcut ikilinin yerine konmadı.
+4. **Update Review** ile sürüm incelemeye hazır duruma getirildi. Ardından **Resubmit to App Review** kullanıldı. 7 Aralık 2026’da saat yaklaşık **23.28 Türkiye saati** itibarıyla panelde 1.0 (1) için **Waiting for Review** görüldü.
+
+### 13.4 Sonuçların yorumlanması
+
+Gerçek iPhone’da tek bir akışın çalıştığı gözlendi; bu, bütün iPhone ve iPad modelleri, gürültü koşulları, izin kombinasyonları ve erişilebilirlik seçenekleri için kapsamlı test değildir. Aynı derleme yeniden inceleme kuyruğuna alındı; mağazada yayımlanmadı ve Apple onayı bu kesitte doğrulanmadı. Operasyonel sonuç açıktır: test daveti, uygulama kurulumu, fiziksel kullanım kanıtı, inceleme yanıtı, yeniden gönderim ve yayın farklı durumlardır. Her biri kendi gözlemiyle doğrulanmalıdır.
