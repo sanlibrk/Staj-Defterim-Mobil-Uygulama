@@ -1,6 +1,7 @@
 import Foundation
 
 public enum DOCXExportError: LocalizedError, Equatable {
+    case expectedSingleDay
     case missingPhoto
     case invalidPhoto
     case archiveTooLarge
@@ -8,6 +9,8 @@ public enum DOCXExportError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
+        case .expectedSingleDay:
+            "Tek günlük belge için kaydedilmiş bir gün seçin."
         case .missingPhoto:
             "Kayıtlardaki bir fotoğraf bulunamadı."
         case .invalidPhoto:
@@ -20,13 +23,28 @@ public enum DOCXExportError: LocalizedError, Equatable {
     }
 }
 
+public enum DOCXLayout: Sendable, Equatable {
+    case fullInternship
+    case singleDay
+
+    /// Uses stable, filename-safe components instead of user-entered names or numbers.
+    public func fileName(day: LocalDate?) -> String {
+        if self == .singleDay, let day { return "Staj Defteri - \(day.iso8601).docx" }
+        return "Staj Defteri.docx"
+    }
+}
+
 public enum DOCXExporter {
     /// Writes a new document to an unused URL in an existing directory.
     public static func export(
         internship: Internship,
         photoData: [UUID: Data],
+        layout: DOCXLayout = .fullInternship,
         to destination: URL
     ) throws {
+        if layout == .singleDay, internship.entries.count != 1 {
+            throw DOCXExportError.expectedSingleDay
+        }
         let fileManager = FileManager.default
         let staging = destination.deletingLastPathComponent()
             .appendingPathComponent(".\(UUID().uuidString).docx.tmp")
@@ -38,7 +56,7 @@ public enum DOCXExporter {
         let file = try FileHandle(forWritingTo: staging)
         do {
             var archive = DOCXArchive(file: file)
-            try writeParts(internship: internship, photoData: photoData, archive: &archive)
+            try writeParts(internship: internship, photoData: photoData, layout: layout, archive: &archive)
             try archive.finish()
         } catch {
             try? file.close()
@@ -51,22 +69,32 @@ public enum DOCXExporter {
     private static func writeParts(
         internship: Internship,
         photoData: [UUID: Data],
+        layout: DOCXLayout,
         archive: inout DOCXArchive
     ) throws {
         try archive.add("[Content_Types].xml", text: contentTypes)
         try archive.add("_rels/.rels", text: packageRelationships)
         try archive.add("word/styles.xml", text: styles)
 
-        var body = paragraph("Staj Defteri", style: "Title")
-        let details = [
-            ("Öğrenci", internship.studentName),
-            ("Öğrenci numarası", internship.studentNumber),
-            ("Okul", internship.school),
-            ("Bölüm", internship.department),
-            ("Staj yeri", internship.workplace),
-            ("Başlangıç tarihi", dateLabel(internship.startDate)),
-            ("Bitiş tarihi", dateLabel(internship.endDate)),
-        ]
+        var body = paragraph(layout == .singleDay ? "Günlük Staj Kaydı" : "Staj Defteri", style: "Title")
+        let details: [(String, String)]
+        switch layout {
+        case .fullInternship:
+            details = [
+                ("Öğrenci", internship.studentName),
+                ("Öğrenci numarası", internship.studentNumber),
+                ("Okul", internship.school),
+                ("Bölüm", internship.department),
+                ("Staj yeri", internship.workplace),
+                ("Başlangıç tarihi", dateLabel(internship.startDate)),
+                ("Bitiş tarihi", dateLabel(internship.endDate)),
+            ]
+        case .singleDay:
+            details = [
+                ("Öğrenci", internship.studentName),
+                ("Staj yeri", internship.workplace),
+            ]
+        }
         for (label, value) in details {
             body += paragraph(label, style: "Label")
             body += paragraph(value)
@@ -80,7 +108,7 @@ public enum DOCXExporter {
         var imageNumber = 0
 
         for entry in internship.entries.sorted(by: { $0.date < $1.date }) {
-            body += paragraph(dateLabel(entry.date), style: "Heading1", startPage: true)
+            body += paragraph(dateLabel(entry.date), style: "Heading1", startPage: layout == .fullInternship)
             let sections = [
                 ("Ne yaptım", entry.work),
                 ("Nasıl yaptım", entry.method),

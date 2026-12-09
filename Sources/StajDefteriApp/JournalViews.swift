@@ -134,8 +134,24 @@ private struct InternshipDetail: View {
                 Button("Staj bilgilerini düzenle", systemImage: "pencil") {
                     stajEditor = internship
                 }
-                Button("Word belgesi oluştur", systemImage: "square.and.arrow.up") {
+            }
+
+            Section("Word’e aktar") {
+                Button("Tüm stajı Word’e aktar", systemImage: "doc.on.doc") {
                     showsExport = true
+                }
+                .accessibilityHint("Kapak ve tüm günlükler tek dosyada hazırlanır.")
+                if internship.entries.isEmpty {
+                    Text("Tek gün aktarmak için önce bir günlük kaydedin.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                    NavigationLink {
+                        DailyWordExportPicker(journal: journal, internshipID: internship.id)
+                    } label: {
+                        Label("Tek gün seç", systemImage: "calendar")
+                    }
+                    .accessibilityHint("Yalnızca seçtiğiniz kayıt ve fotoğrafları aktarılır.")
                 }
             }
 
@@ -188,7 +204,7 @@ private struct InternshipDetail: View {
             )
         }
         .sheet(isPresented: $showsExport) {
-            ExportView { try await journal.export(internship.id) }
+            ExportView(scopeTitle: "Tüm staj raporu") { try await journal.export(internship.id) }
         }
         .alert(error: $failure)
         .confirmationDialog(
@@ -207,6 +223,54 @@ private struct InternshipDetail: View {
             }
         } message: { entry in
             Text("\(entry.date.displayText) tarihli kayıt, fotoğrafları ve ses notlarıyla birlikte silinecek.")
+        }
+    }
+}
+
+@MainActor
+private struct DailyWordExportPicker: View {
+    let journal: JournalModel
+    let internshipID: UUID
+    @State private var selectedEntry: JournalEntry?
+
+    private var entries: [JournalEntry] {
+        journal.internships.first(where: { $0.id == internshipID })?
+            .entries.sorted(by: { $0.date > $1.date }) ?? []
+    }
+
+    var body: some View {
+        Group {
+            if entries.isEmpty {
+                ContentUnavailableView(
+                    "Aktarılacak günlük yok",
+                    systemImage: "calendar",
+                    description: Text("Önce bir günlük kaydedin.")
+                )
+            } else {
+                List {
+                    Section {
+                        ForEach(entries) { entry in
+                            Button { selectedEntry = entry } label: {
+                                EntryRow(entry: entry)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(Rectangle())
+                            }
+                            .accessibilityHint("Bu günü Word belgesine hazırlar.")
+                        }
+                    } header: {
+                        Text("Kaydedilmiş günler")
+                    } footer: {
+                        Text("Belgeye yalnızca seçilen günün metni, fotoğrafları ve açıklamaları eklenir.")
+                    }
+                }
+            }
+        }
+        .navigationTitle("Tek günü Word’e aktar")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $selectedEntry) { entry in
+            ExportView(scopeTitle: "\(entry.date.displayText) tarihli günlük") {
+                try await journal.export(internshipID, entryID: entry.id)
+            }
         }
     }
 }

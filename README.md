@@ -13,6 +13,14 @@ Staj Defteri, öğrencilerin staj bilgilerini ve günlük çalışmalarını kay
 
 *Test verileriyle üretilen bir günlük sayfası. Görüntü Microsoft Word çıktısından alınmıştır.*
 
+## İlk güncelleme adayı: tek günlük Word belgesi
+
+Staj içindeki **Word’e aktar** bölümünden **Tek gün seç** ile kaydedilmiş bir günü seçin. Tarihli DOCX yalnız o kaydın düzenlenebilir metnini, fotoğraflarını ve açıklamalarını içerir. **Tüm stajı Word’e aktar** ise mevcut kapaklı ve tarih sıralı raporu hazırlamaya devam eder. Bu özellik güncelleme dalına aittir; App Store’da yayımlandığı anlamına gelmez.
+
+- Birden fazla günlükle her iki aktarımı karşılaştırın. Tek günlük dosyanın adı seçilen tarihi taşımalı; diğer günlerden içerik, ham ses ve uygulanmamış ses dökümü yer almamalı.
+- **Paylaş veya kaydet** üzerinden Dosyalar’a kaydedin ve Word’de metin ile fotoğraf açıklamalarının düzenlenebildiğini kontrol edin. İptal ve tekrar deneme akışlarını iPhone/iPad’de kontrol edin.
+- DOCX bir rapordur, uygulamaya geri yüklenebilir yedek değildir. Çevrim dışı yedek ve içe aktarma ayrı bir geliştirme konusudur.
+
 ## Mimari
 
 - **iOS uygulaması.** SwiftUI staj ve günlük ekranlarını, UIKit ve AVFoundation kamera akışını, PhotosPicker ise seçilen fotoğrafların içe aktarımını yönetir. Belge, iOS paylaşım ekranından kullanıcının seçtiği konuma veya uygulamaya gönderilir. [Uygulama kaynakları](Sources/StajDefteriApp)

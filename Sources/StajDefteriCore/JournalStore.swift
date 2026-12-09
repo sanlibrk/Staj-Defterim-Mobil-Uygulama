@@ -161,11 +161,20 @@ public actor JournalStore {
         return url
     }
 
-    /// Reads entry details and their image data together while writes are isolated by the store.
-    public func exportSnapshot(internshipID: UUID) throws -> (internship: Internship, photoData: [UUID: Data]) {
-        guard let internship = try readJournal().first(where: { $0.id == internshipID }) else {
+    /// Reads the requested saved entries and only their images in one isolated operation.
+    public func exportSnapshot(
+        internshipID: UUID, entryID: UUID? = nil
+    ) throws -> (internship: Internship, photoData: [UUID: Data]) {
+        guard var internship = try readJournal().first(where: { $0.id == internshipID }) else {
             throw JournalStoreError.internshipNotFound
         }
+        if let entryID {
+            guard let entry = internship.entries.first(where: { $0.id == entryID }) else {
+                throw JournalStoreError.entryNotFound
+            }
+            internship.entries = [entry]
+        }
+
         var data: [UUID: Data] = [:]
         for entry in internship.entries {
             for photo in entry.photos {

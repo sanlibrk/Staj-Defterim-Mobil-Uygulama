@@ -10,6 +10,7 @@ struct ExportView: View {
     @State private var failure: String?
     @State private var isExporting = true
     @State private var attempt = 0
+    let scopeTitle: String
     let export: () async throws -> URL
 
     var body: some View {
@@ -19,11 +20,11 @@ struct ExportView: View {
                     ContentUnavailableView {
                         Label("Word belgesi hazır", systemImage: "doc.text")
                     } description: {
-                        Text("Dosyayı kaydedebilir veya başka bir uygulamaya gönderebilirsiniz.")
+                        Text("\(scopeTitle). Dosyayı kaydedebilir veya başka bir uygulamaya gönderebilirsiniz.")
                     } actions: {
                         ShareLink(
                             item: WordDocument(url: file),
-                            preview: SharePreview("Staj Defteri.docx", image: Image(systemName: "doc.text"))
+                            preview: SharePreview(file.lastPathComponent, image: Image(systemName: "doc.text"))
                         ) {
                             Label("Paylaş veya kaydet", systemImage: "square.and.arrow.up")
                         }
@@ -42,7 +43,7 @@ struct ExportView: View {
                         }
                     }
                 } else {
-                    ProgressView("Word belgesi hazırlanıyor")
+                    ProgressView("\(scopeTitle) hazırlanıyor")
                 }
             }
             .navigationTitle("Word belgesi")
@@ -80,13 +81,14 @@ enum ExportLocation {
         FileManager.default.temporaryDirectory.appendingPathComponent("StajDefteriExports", isDirectory: true)
     }
 
-    static func write(internship: Internship, photos: [UUID: Data]) throws -> URL {
+    static func write(internship: Internship, photos: [UUID: Data], layout: DOCXLayout) throws -> URL {
         let files = FileManager.default
         let directory = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        let destination = directory.appendingPathComponent("Staj Defteri.docx")
+        let filename = layout.fileName(day: internship.entries.first?.date)
+        let destination = directory.appendingPathComponent(filename, isDirectory: false)
         try files.createDirectory(at: directory, withIntermediateDirectories: true)
         do {
-            try DOCXExporter.export(internship: internship, photoData: photos, to: destination)
+            try DOCXExporter.export(internship: internship, photoData: photos, layout: layout, to: destination)
             return destination
         } catch {
             try? files.removeItem(at: directory)
