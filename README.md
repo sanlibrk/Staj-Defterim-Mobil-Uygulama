@@ -1,19 +1,28 @@
 # Staj Defterim
 
-Staj Defterim, öğrencilerin staj bilgilerini, günlük çalışmalarını ve açıklamalı fotoğraflarını kaydedip düzenlenebilir bir Word raporuna dönüştürür. iOS istemcisi SwiftUI, Android istemcisi Flutter ile geliştirilmiştir. Staj kayıtları ve DOCX üretimi cihazda gerçekleşir.
+**Günlük not ve Word raporu · iPhone ve iPad**
 
-## Platform sürümleri
+Staj günlerini tek yerde takip edin. Kısa notlarınızı, açıklamalı fotoğraflarınızı ve ses kayıtlarınızı ekleyin; stajın tamamını tarih sıralı, düzenlenebilir bir Word belgesine dönüştürün.
 
-Aşağıdaki kaynaklar platforma göre ayrıdır. `main` ders belgeleri ile temel istemcileri içerir; mağaza adaylarının kodu aşağıda bağlantısı verilen ayrı dallardadır.
+**App Store’a gönderilen iOS sürümü:** **1.0 (1)** · iOS/iPadOS 17+ · Türkçe · Ücretsiz, reklamsız, hesap gerektirmez. **Son doğrulanan başvuru durumu:** 7 Aralık 2026 itibarıyla Apple incelemesi bekleniyordu. Herkese açık App Store yayını doğrulanmadı. [Yayın günlüğü](docs/ders/YAYIN-DURUMU.md) · [Bu derlemenin kaynak kodu](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809)
 
-| Platform | Kaynak ve sürüm | Durum |
-| --- | --- | --- |
-| iOS / iPadOS 17+ | [SwiftUI inceleme adayı, 1.0 (1)](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809) · [İnceleme dalı](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/ios/app-store-review) | 7 Aralık 2026’da fiziksel iPhone kaydı ve 2.1 yanıtıyla yeniden gönderildi. Son doğrulanan durum: **Waiting for Review**. Mağaza yayını doğrulanmadı. |
-| Android 7.0+ | [Flutter temel sürümü, 1.0.0 (1)](android-flutter/README.md) · [Ayrı Google Play adayı](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/12a2121362aa842b8a0097c20db9e678f3d786eb/android-flutter) | Temel sürüm için deneme APK’sı ve 14 otomatik test kaydı var. Daha yeni aday kodu Google Play’e gönderilmiş veya yayımlanmış bir sürüm olarak doğrulanmadı. |
+## Bu sürümde neler var?
 
-- **iOS inceleme adayı:** Günlüğe yerel sesli not ekleme, uyumlu cihazda kayıtlı sesi çevrim dışı Türkçe metne dönüştürme ve onaylanabilir günlük taslağı. Çevrim dışı tanıma kullanılamadığında sesli not ve elle düzenleme kullanılabilir.
-- **Android temel sürümü (`main`):** Yerel ses kaydı, desteklenen Android 12+ cihazlarda canlı çevrim dışı Türkçe dikte ve onaylanabilir günlük taslağı. **Ayrı Play adayı**, kayıtlı sesi cihazda çözümleme özelliğini de ekler. [Adayın yayın hazırlığı](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/blob/12a2121362aa842b8a0097c20db9e678f3d786eb/android-flutter/docs/yayin.md)
-- Her iki platformun Word çıktısına kaydedilen metin ve açıklamalı fotoğraflar girer; ham ses dosyası eklenmez.
+- **Staj ve günlük:** Öğrenci, okul, staj yeri ve tarih bilgilerini kaydedin. Her gün için *Ne yaptım*, *Nasıl yaptım*, *Sonuç* ve *Öğrendiklerim* alanlarını doldurun. Kayıtları yeniden açabilir, düzenleyebilir veya silebilirsiniz.
+- **Açıklamalı fotoğraflar:** Albümden fotoğraf seçin veya kamerayla çekin; her fotoğrafa ayrı açıklama ekleyin.
+- **Sesli not ve Türkçe döküm:** Ses kaydedip dinleyin. Cihazınız Türkçe çevrim dışı konuşma tanımayı destekliyorsa kayıtlı sesli notu yazıya çevirip düzenleyin. Bu destek yoksa kaydı dinleyebilir ve metni elle yazabilirsiniz; uygulama sesi çevrim içi bir tanıma hizmetine göndermez.
+- **Düzenlenebilir günlük taslağı:** Kısa notlarınızı ve ses dökümünü önizleyip kontrol edin. Değişiklikler yalnızca siz onayladığınızda günlüğe uygulanır.
+- **Word’e aktarım:** **Word belgesi oluştur** ile bir stajın tamamına ait düzenlenebilir DOCX hazırlayın. Belgede bir kapak ve tarih sırasına göre yeni sayfada başlayan günlükler bulunur. Kaydedilen metin, fotoğraflar ve açıklamalar aktarılır; ham ses dosyaları eklenmez. Belge, okulunuzun zorunlu şablonunun yerine geçmez.
+
+Staj kayıtları cihazda işlenir ve saklanır. Oluşturduğunuz Word dosyasını kaydetmek veya paylaşmak istediğiniz yeri siz seçersiniz.
+
+## Sürüm ekranları ve örnek çıktı
+
+[iPhone ve iPad ekran görüntüleri](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/47722447698#artifacts), incelemeye gönderilen iOS 1.0 (1) kaynak revizyonundan GitHub Actions ile üretildi. Bunlar sentetik verili simülatör çekimleridir. GitHub arşivlerinin erişimi süreyle sınırlıdır; App Store Connect’e yüklenen görsellerle birebir aynı oldukları ayrıca doğrulanmadı.
+
+<img src="docs/media/docx-preview.png" alt="Word'de açılan örnek DOCX'in tarihli günlük sayfası, çalışma alanları ve açıklamalı görseli" width="500">
+
+*Sentetik test verisiyle oluşturulan örnek Word çıktısı. Bu görsel mağaza ekran görüntüsü değildir.*
 
 ## Mobil Uygulama Geliştirme dersi: proje raporu ve sunum
 
@@ -24,24 +33,13 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 - [Fikirden yeniden incelemeye: geliştirme ve yayın vaka incelemesi](docs/ders/PROJE-SURECI.md)
 - **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** İlk gönderimde Apple 2.1 kapsamında fiziksel video ve ek bilgi istedi. Yanıt ve video eklendi; 7 Aralık 2026’da aynı sürüm yeniden incelemeye gönderildi. Son doğrulanan durum **Waiting for Review**. Mağazada yayımlandığı doğrulanmadı.
 
-## Kullanım
+## Geliştirme kaynakları
 
-1. Öğrenci bilgilerini, staj yerini ve staj tarihlerini girin.
-2. Tarihli bir günlük açın ve **Ne yaptım**, **Nasıl yaptım**, **Sonuç** ve **Öğrendiklerim** alanlarını doldurun. Fotoğraf seçebilir veya kamerayla çekebilir, her fotoğrafa açıklama ekleyebilirsiniz.
-3. Kaydedilen stajları ve günlükleri yeniden açın, düzenleyin veya silin.
-4. Stajın içinden **Word belgesi oluştur** seçeneğini kullanın. Kapakta staj bilgileri yer alır ve her günlük yeni bir sayfada başlar. Öğrencinin girdiği metin, fotoğraflar ve açıklamalar rapora aktarılır. Word'de metni ve açıklamaları düzenleyebilirsiniz.
-
-<img src="docs/media/docx-preview.png" alt="Word'de açılan örnek DOCX'in tarihli günlük sayfası, çalışma alanları ve açıklamalı gömülü görseli" width="500">
-
-*Test verileriyle üretilen bir günlük sayfası. Görüntü Microsoft Word çıktısından alınmıştır.*
-
-## Planlanan geliştirme
-
-- **Bir günü ayrı Word dosyası olarak dışa aktarma:** Seçilen günlük, kendi metni ve açıklamalı fotoğraflarıyla tek bir DOCX dosyası olarak kaydedilebilecek. Stajın tamamını tek belgede dışa aktaran mevcut seçenek korunacak. Bu özellik henüz yayımlanmadı.
+[Kaynak dalları, Android ve planlanan güncellemeler](docs/GELISTIRME-DALLARI.md) ayrı belgelenir; bunlar App Store iOS 1.0 (1) özellik listesi değildir.
 
 ## Mimari
 
-- **iOS uygulaması.** SwiftUI staj ve günlük ekranlarını, UIKit ve AVFoundation kamera akışını, PhotosPicker ise seçilen fotoğrafların içe aktarımını yönetir. Belge, iOS paylaşım ekranından kullanıcının seçtiği konuma veya uygulamaya gönderilir. [Uygulama kaynakları](Sources/StajDefteriApp)
+- **iOS uygulaması.** SwiftUI staj ve günlük ekranlarını, UIKit ve AVFoundation kamera akışını, PhotosPicker ise seçilen fotoğrafların içe aktarımını yönetir. Belge, iOS paylaşım ekranından kullanıcının seçtiği konuma veya uygulamaya gönderilir. [1.0 (1) uygulama kaynakları](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809/Sources/StajDefteriApp)
 - **Yerel veri bütünlüğü.** Foundation tabanlı Swift paketindeki `JournalStore` actor'ı okuma ve yazmaları sıraya alır. Uygulamanın özel alanında sürümlü bir JSON dosyası ve ayrı JPEG dosyaları saklanır. Yeni fotoğraflar yazıldıktan sonra JSON atomik olarak değiştirilir. Başarısız yazımda önceki kayıt korunur, kullanım dışı kalan fotoğraflar başarılı işlemden sonra temizlenir. Günlük tarihleri saat dilimi değişse de aynı takvim gününü temsil eder. [Veri katmanı](Sources/StajDefteriCore/JournalStore.swift) · [Veri modelleri](Sources/StajDefteriCore/Models.swift)
 - **DOCX üretimi.** Dışa aktarım, güncel kayıtlar ve onlara bağlı fotoğrafların birlikte okunmasıyla başlar. Üretici, öğrencinin metnini düzenlenebilir WordprocessingML paragraflarına yerleştirir, JPEG dosyalarını pakete gömer ve her günlük başlığına sayfa başlangıcı kuralı uygular. DOCX yerel olarak oluşturulur ve üçüncü taraf kütüphane gerektirmez. [DOCX üreticisi](Sources/StajDefteriCore/DOCXExporter.swift)
 
@@ -49,7 +47,7 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 
 | Kapsam | Sonuç |
 | --- | --- |
-| Swift paket testleri | Linux ve GitHub'ın macOS çalıştırıcısında **7/7 geçti**. Kayıtları yeniden açma, düzenleme, silme, yazma hatasından sonra tekrar deneme, takvim tarihi, DOCX yapısı ve güncel kayıtlardan dışa aktarım sınandı. |
+| Swift temel paket testleri | Linux ve GitHub'ın macOS çalıştırıcısında **7/7 geçti**. Kayıtları yeniden açma, düzenleme, silme, yazma hatasından sonra tekrar deneme, takvim tarihi, DOCX yapısı ve güncel kayıtlardan dışa aktarım sınandı. |
 | Microsoft Word | Swift'in ürettiği örnek DOCX Windows'ta Word ile açıldı. Kapak ve iki günlük üç sayfada görüntülendi. Gömülü fotoğraflar ve açıklamalar incelendi. Günlük metni düzenlendi ve yeniden açıldığında değişikliğin korunduğu doğrulandı. |
 | iOS arşiv derlemesi | Xcode ile imzasız iOS Release arşivi oluşturuldu. Arşivdeki uygulama bilgileri ve varlık kataloğu kontrol edildi. |
 | Fiziksel iPhone 16, iOS 1.0 (1) kaynak adayı | Uygulama açılışı, tarihli günlük, kamera, Türkçe ses notu dökümü, taslak ve Word belgesi üretimi gerçek aygıtta gösterildi. Tüm cihazlar ve izin kombinasyonları doğrulanmış değildir. |
@@ -59,13 +57,14 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 
 ## Yerelde çalıştırma
 
-Aşağıdaki adımlar iOS içindir. Sesli not ve döküm dâhil inceleme adayını denemek için Xcode’u açmadan önce yukarıdaki iOS aday commit’ine geçin. Android’i kendi klasöründeki [Flutter talimatlarıyla](android-flutter/README.md) çalıştırın.
+Aşağıdaki komutlar iOS 1.0 (1) kaynak adayını açar. Android için [geliştirme belgelerine](docs/GELISTIRME-DALLARI.md) bakın.
 
 iOS uygulamasını çalıştırmak için macOS üzerinde Xcode 15 veya üzeri gerekir.
 
 ```sh
 git clone https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama.git
 cd Staj-Defterim-Mobil-Uygulama
+git switch --detach 62f198ba89361599acd4242709a474398238d809
 open StajDefteri.xcodeproj
 ```
 
@@ -88,4 +87,4 @@ swift test
 
 ## English summary
 
-Staj Defteri is a free, offline SwiftUI internship journal for iOS 17 and later. Students can log their daily work, attach captioned photos, and export an editable Word document with a cover and a new page for each day. A Foundation-only Swift package handles local storage and DOCX generation. The core passed seven automated tests, and a generated report was opened, visually checked, edited, and saved in Microsoft Word.
+Staj Defterim 1.0 (1) is the Turkish-language iOS/iPadOS 17+ build submitted for App Review. It is an offline internship journal with captioned photos, local voice notes, on-device Turkish transcription on compatible devices, and editable Word export for the entire internship. Public App Store availability has not been verified.
