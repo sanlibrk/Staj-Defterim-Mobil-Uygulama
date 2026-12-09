@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+[[ "${CI:-}" == true ]] || { echo "Use only the disposable CI simulator."; exit 2; }
 device="$1"
 bundle_id="$2"
 build="$3"
