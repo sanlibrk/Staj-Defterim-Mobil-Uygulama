@@ -172,6 +172,7 @@ private struct InternshipDetail: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("journal-entry-\(entry.date.iso8601)")
                     .swipeActions(allowsFullSwipe: false) {
                         Button("Sil", role: .destructive) { pendingDeletion = entry }
                     }
@@ -255,6 +256,7 @@ private struct DailyWordExportPicker: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .contentShape(Rectangle())
                             }
+                            .accessibilityIdentifier("daily-word-\(entry.date.iso8601)")
                             .accessibilityHint("Bu günü Word belgesine hazırlar.")
                         }
                     } header: {
