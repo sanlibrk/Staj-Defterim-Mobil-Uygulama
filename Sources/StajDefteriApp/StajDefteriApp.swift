@@ -87,11 +87,12 @@ final class JournalModel {
         return try await store.audioFileURL(id: id)
     }
 
-    func export(_ id: UUID) async throws -> URL {
+    func export(_ id: UUID, entryID: UUID? = nil) async throws -> URL {
         let store = try requireStore()
-        let snapshot = try await store.exportSnapshot(internshipID: id)
+        let snapshot = try await store.exportSnapshot(internshipID: id, entryID: entryID)
+        let layout: DOCXLayout = entryID == nil ? .fullInternship : .singleDay
         return try await Task.detached(priority: .userInitiated) {
-            try ExportLocation.write(internship: snapshot.internship, photos: snapshot.photoData)
+            try ExportLocation.write(internship: snapshot.internship, photos: snapshot.photoData, layout: layout)
         }.value
     }
 

@@ -129,6 +129,96 @@ final class DOCXExporterTests: XCTestCase {
         XCTAssertNil(parts["word/media/foto-2.jpg"])
     }
 
+    func testSingleDayKeepsOnlySelectedSavedTextAndPhotoWithNoCover() async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let storage = folder.appendingPathComponent("journal", isDirectory: true)
+        let store = JournalStore(directory: storage)
+        let image = try XCTUnwrap(Data(base64Encoded: Self.exampleJPEG, options: .ignoreUnknownCharacters))
+        let firstDay = try XCTUnwrap(LocalDate(year: 2026, month: 7, day: 6))
+        let selectedDay = try XCTUnwrap(LocalDate(year: 2026, month: 7, day: 7))
+        let otherPhoto = JournalPhoto(caption: "Başka günün açıklaması")
+        let selectedPhoto = JournalPhoto(caption: "Doğru fotoğraf")
+        let internship = Internship(
+            studentName: "Deniz Çelik", studentNumber: "GİZLİ-123",
+            workplace: "Örnek Atölye", startDate: firstDay, endDate: selectedDay
+        )
+        let otherEntry = JournalEntry(date: firstDay, work: "Başka günün çalışması", photos: [otherPhoto])
+        var selectedEntry = JournalEntry(
+            date: selectedDay, work: "İlk kayıt", method: "Ölçüm", result: "Tamamlandı",
+            learning: "Birimleri kontrol ettim.", photos: [selectedPhoto],
+            audioNotes: [JournalAudioNote(transcript: "Henüz uygulanmayan metin")]
+        )
+        let audioID = try XCTUnwrap(selectedEntry.audioNotes.first?.id)
+
+        try await store.saveInternship(internship)
+        try await store.saveEntry(otherEntry, internshipID: internship.id, newPhotos: [otherPhoto.id: image])
+        try await store.saveEntry(
+            selectedEntry, internshipID: internship.id, newPhotos: [selectedPhoto.id: image],
+            newAudio: [audioID: Data([1, 2, 3])]
+        )
+        selectedEntry.work = "Güncel kayıt"
+        selectedEntry.photos[0].caption = "Güncel açıklama & not"
+        try await store.saveEntry(selectedEntry, internshipID: internship.id)
+
+        let all = try await store.exportSnapshot(internshipID: internship.id)
+        XCTAssertEqual(all.internship.entries.map(\.id), [otherEntry.id, selectedEntry.id])
+        XCTAssertEqual(Set(all.photoData.keys), Set([otherPhoto.id, selectedPhoto.id]))
+
+        // A broken photo from another day must not block this export.
+        let brokenPhotoPath = storage.appendingPathComponent("photos").appendingPathComponent("\(otherPhoto.id.uuidString).jpg")
+        try FileManager.default.removeItem(at: brokenPhotoPath)
+        let chosen = try await store.exportSnapshot(internshipID: internship.id, entryID: selectedEntry.id)
+        XCTAssertEqual(chosen.internship.entries, [selectedEntry])
+        XCTAssertEqual(chosen.photoData, [selectedPhoto.id: image])
+        let filename = DOCXLayout.singleDay.fileName(day: selectedDay)
+        XCTAssertEqual(filename, "Staj Defteri - 2026-07-07.docx")
+        let destination = folder.appendingPathComponent(filename)
+        try DOCXExporter.export(
+            internship: chosen.internship, photoData: chosen.photoData, layout: .singleDay, to: destination
+        )
+
+        let parts = try storedParts(in: destination)
+        let document = try XMLDocument(data: XCTUnwrap(parts["word/document.xml"]), options: [])
+        let text = try document.nodes(forXPath: "//*[local-name()='r']/*[local-name()='t']").compactMap(\.stringValue)
+        for expected in [
+            "Günlük Staj Kaydı", "07.07.2026", "Güncel kayıt", "Ölçüm", "Tamamlandı",
+            "Birimleri kontrol ettim.", "Güncel açıklama & not",
+        ] { XCTAssertTrue(text.contains(expected), "Missing: \(expected)") }
+        for excluded in [
+            "İlk kayıt", "06.07.2026", "Başka günün çalışması", "Başka günün açıklaması",
+            "GİZLİ-123", "Henüz uygulanmayan metin",
+        ] { XCTAssertFalse(text.contains(excluded), "Unexpected: \(excluded)") }
+        XCTAssertTrue(try document.nodes(forXPath: "//*[local-name()='pageBreakBefore']").isEmpty)
+        XCTAssertEqual(parts["word/media/foto-1.jpg"], image)
+        XCTAssertEqual(parts.keys.filter { $0.hasPrefix("word/media/") }.count, 1)
+    }
+
+    func testInvalidSingleDayScopeDoesNotGenerateAnExport() async throws {
+        let folder = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = JournalStore(directory: folder)
+        let internship = Internship()
+        try await store.saveInternship(internship)
+        do {
+            _ = try await store.exportSnapshot(internshipID: internship.id, entryID: UUID())
+            XCTFail("A missing entry must not fall back to all entries")
+        } catch {
+            XCTAssertEqual(error as? JournalStoreError, .entryNotFound)
+        }
+
+        let destination = folder.appendingPathComponent("failed.docx")
+        XCTAssertThrowsError(try DOCXExporter.export(
+            internship: internship, photoData: [:], layout: .singleDay, to: destination
+        )) { XCTAssertEqual($0 as? DOCXExportError, .expectedSingleDay) }
+        var tooManyDays = internship
+        tooManyDays.entries = [JournalEntry(), JournalEntry()]
+        XCTAssertThrowsError(try DOCXExporter.export(
+            internship: tooManyDays, photoData: [:], layout: .singleDay, to: destination
+        )) { XCTAssertEqual($0 as? DOCXExportError, .expectedSingleDay) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
+    }
+
     private func temporaryFolder() throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)

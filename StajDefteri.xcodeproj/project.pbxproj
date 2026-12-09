@@ -15,6 +15,7 @@
 		5DE100000000000000000017 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5DE100000000000000000028 /* Assets.xcassets */; };
 		5DE100000000000000000018 /* StajDefteriCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5DE100000000000000000081 /* StajDefteriCore */; };
 		5DE100000000000000000019 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5DE10000000000000000002A /* PrivacyInfo.xcprivacy */; };
+		5DE100000000000000000090 /* FirstReleaseUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DE100000000000000000091 /* FirstReleaseUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,6 +30,8 @@
 		5DE100000000000000000028 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5DE100000000000000000029 /* StajDefteri.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StajDefteri.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5DE10000000000000000002A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		5DE100000000000000000091 /* FirstReleaseUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/StajDefteriUITests/FirstReleaseUITests.swift; sourceTree = "<group>"; };
+		5DE100000000000000000092 /* StajDefteriUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StajDefteriUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -47,6 +50,7 @@
 				5DE100000000000000000032 /* App */,
 				5DE100000000000000000033 /* Resources */,
 				5DE100000000000000000034 /* Products */,
+				5DE100000000000000000091 /* FirstReleaseUITests.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -78,7 +82,7 @@
 		};
 		5DE100000000000000000034 /* Products */ = {
 			isa = PBXGroup;
-			children = (5DE100000000000000000029 /* StajDefteri.app */);
+			children = (5DE100000000000000000029 /* StajDefteri.app */, 5DE100000000000000000092 /* StajDefteriUITests.xctest */);
 			name = Products;
 			sourceTree = "<group>";
 		};
@@ -101,6 +105,17 @@
 			productReference = 5DE100000000000000000029 /* StajDefteri.app */;
 			productType = "com.apple.product-type.application";
 		};
+		5DE100000000000000000093 /* StajDefteriUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5DE100000000000000000096;
+			buildPhases = (5DE100000000000000000094);
+			buildRules = ();
+			dependencies = (5DE100000000000000000099);
+			name = StajDefteriUITests;
+			productName = StajDefteriUITests;
+			productReference = 5DE100000000000000000092;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -111,6 +126,7 @@
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
+					5DE100000000000000000093 = { CreatedOnToolsVersion = 26.0; TestTargetID = 5DE100000000000000000051; };
 					5DE100000000000000000051 = {
 						CreatedOnToolsVersion = 15.0;
 					};
@@ -126,7 +142,7 @@
 			productRefGroup = 5DE100000000000000000034 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (5DE100000000000000000051 /* StajDefteri */);
+			targets = (5DE100000000000000000051 /* StajDefteri */, 5DE100000000000000000093 /* StajDefteriUITests */);
 		};
 /* End PBXProject section */
 
@@ -156,6 +172,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5DE100000000000000000094 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (5DE100000000000000000090); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
@@ -192,7 +209,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Resources/StajDefteri/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
@@ -212,7 +229,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Resources/StajDefteri/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
@@ -223,6 +240,34 @@
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		5DE100000000000000000095 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sanlibrk.stajdefteri.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = StajDefteri;
+			};
+			name = Debug;
+		};
+		5DE100000000000000000097 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sanlibrk.stajdefteri.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = StajDefteri;
 			};
 			name = Release;
 		};
@@ -241,6 +286,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		5DE100000000000000000096 = { isa = XCConfigurationList; buildConfigurations = (5DE100000000000000000095, 5DE100000000000000000097); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -257,6 +303,14 @@
 			productName = StajDefteriCore;
 		};
 /* End XCSwiftPackageProductDependency section */
+
+/* Begin PBXContainerItemProxy section */
+		5DE100000000000000000098 = { isa = PBXContainerItemProxy; containerPortal = 5DE100000000000000000001; proxyType = 1; remoteGlobalIDString = 5DE100000000000000000051; remoteInfo = StajDefteri; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		5DE100000000000000000099 = { isa = PBXTargetDependency; target = 5DE100000000000000000051; targetProxy = 5DE100000000000000000098; };
+/* End PBXTargetDependency section */
 
 	};
 	rootObject = 5DE100000000000000000001 /* Project object */;

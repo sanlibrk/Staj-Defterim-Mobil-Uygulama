@@ -13,6 +13,20 @@ Staj Defteri, öğrencilerin staj bilgilerini ve günlük çalışmalarını kay
 
 *Test verileriyle üretilen bir günlük sayfası. Görüntü Microsoft Word çıktısından alınmıştır.*
 
+## İlk App Store sürüm adayı: 1.0 (3)
+
+Staj içindeki **Word’e aktar** bölümünden **Tek gün seç** ile kaydedilmiş bir günü seçin. Tarihli DOCX yalnız o kaydın düzenlenebilir metnini, fotoğraflarını ve açıklamalarını içerir. **Tüm stajı Word’e aktar** ise mevcut kapaklı ve tarih sıralı raporu hazırlamaya devam eder. Bu özellik 1.0 (3) aday dalına aittir; App Store’da yayımlandığı anlamına gelmez.
+
+- Birden fazla günlükle her iki aktarımı karşılaştırın. Tek günlük dosyanın adı seçilen tarihi taşımalı; diğer günlerden içerik, ham ses ve uygulanmamış ses dökümü yer almamalı.
+- **Paylaş veya kaydet** üzerinden Dosyalar’a kaydedin ve Word’de metin ile fotoğraf açıklamalarının düzenlenebildiğini kontrol edin. İptal ve tekrar deneme akışlarını iPhone/iPad’de kontrol edin.
+- DOCX bir rapordur, uygulamaya geri yüklenebilir yedek değildir. Çevrim dışı yedek ve içe aktarma ayrı bir geliştirme konusudur.
+
+### Klavyeyi kaydırarak kapatma
+
+Staj bilgileri, günlük, günlük taslağı ve Türkçe ses metni ekranlarında klavye açıkken, hemen üstündeki form içeriğini aşağı sürükleyerek klavyeyi hareketle birlikte indirebilirsiniz. Hareket doğrudan mevcut form alanından başlar; ek bir tutamaç, düğme veya boşluk yoktur. Hareket kaydetmez, metni silmez ve düzenleme ekranından çıkmaz.
+
+Cihaz kontrolü: Kısa staj formunda ve uzun günlük alanında metin yazın. Klavyenin hemen üstünden aşağı çekin; kısa çekişten geri dönmeyi, tam çekişle kapanmayı ve metne dokununca klavyenin tekrar açılmasını deneyin. Metin seçiminin, fotoğraf/ses açıklamalarının ve **Kaydet** davranışının değişmediğini kontrol edin. iPhone yazılım klavyesiyle (simülatör kullanıyorsanız donanım klavyesi bağlantısı kapalıyken) deneyin.
+
 ## Mimari
 
 - **iOS uygulaması.** SwiftUI staj ve günlük ekranlarını, UIKit ve AVFoundation kamera akışını, PhotosPicker ise seçilen fotoğrafların içe aktarımını yönetir. Belge, iOS paylaşım ekranından kullanıcının seçtiği konuma veya uygulamaya gönderilir. [Uygulama kaynakları](Sources/StajDefteriApp)
