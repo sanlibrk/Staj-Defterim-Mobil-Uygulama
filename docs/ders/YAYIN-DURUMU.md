@@ -1,6 +1,6 @@
 # Staj Defterim 1.0 · Yayın günlüğü
 
-Bu sayfa ilk iOS sürümünün doğrulanmış yayın adımlarını kaydeder. Ders raporu ve sunum, sürecin **7 Aralık 2026** tarihli görünümünü belgeler. Güncel kaynak dalları [depo ana sayfasında](../../README.md#platform-sürümleri) ayrı ayrı gösterilir.
+Bu sayfa ilk iOS sürümünün doğrulanmış yayın adımlarını kaydeder. Ders raporu ve sunum, sürecin **7 Aralık 2026** tarihli görünümünü belgeler. iOS 1.0 (1) özellikleri [depo ana sayfasında](../../README.md), diğer kaynak dalları [geliştirme belgesinde](../GELISTIRME-DALLARI.md) gösterilir.
 
 | Aşama | Doğrulanan durum |
 | --- | --- |
