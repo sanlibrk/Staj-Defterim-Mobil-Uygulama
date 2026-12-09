@@ -36,12 +36,12 @@ struct InternshipEditor: View {
                 Section {
                     TextField("Ad soyad", text: $internship.studentName)
                         .textContentType(.name)
-                        .useNativeInteractiveKeyboardPan()
                     TextField("Okul", text: $internship.school)
                     TextField("Bölüm", text: $internship.department)
                     TextField("Öğrenci numarası", text: $internship.studentNumber)
                 } header: {
                     Text("Öğrenci bilgileri")
+                        .useNativeInteractiveKeyboardPan()
                 } footer: {
                     Text("Ad soyad ve staj yeri zorunludur.")
                 }
@@ -145,8 +145,7 @@ struct EntryEditor: View {
         NavigationStack {
             Form {
                 DatePicker("Tarih", selection: $entry.date.dateValue, displayedComponents: .date)
-                    .useNativeInteractiveKeyboardPan()
-                EntryField("Ne yaptım", text: $entry.work)
+                EntryField("Ne yaptım", text: $entry.work, configuresKeyboardPan: true)
                 EntryField("Nasıl yaptım", text: $entry.method)
                 EntryField("Sonuç", text: $entry.result)
                 EntryField("Öğrendiklerim", text: $entry.learning)
@@ -434,10 +433,10 @@ private struct TranscriptReviewSheet: View {
             Form {
                 Text("Metni kontrol edip düzenleyin. Uyguladığınızda bu ses notundaki önceki metnin yerini alır.")
                     .foregroundStyle(.secondary)
+                    .useNativeInteractiveKeyboardPan()
                 TextEditor(text: $review.text)
                     .frame(minHeight: 120)
                     .accessibilityLabel("Ses tanıma önizlemesi")
-                    .useNativeInteractiveKeyboardPan()
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.always, axes: .vertical)
@@ -456,17 +455,25 @@ private struct TranscriptReviewSheet: View {
 private struct EntryField: View {
     let title: String
     @Binding var text: String
+    let configuresKeyboardPan: Bool
 
-    init(_ title: String, text: Binding<String>) {
+    init(_ title: String, text: Binding<String>, configuresKeyboardPan: Bool = false) {
         self.title = title
         _text = text
+        self.configuresKeyboardPan = configuresKeyboardPan
     }
 
     var body: some View {
-        Section(title) {
+        Section {
             TextEditor(text: $text)
                 .accessibilityLabel(Text(title))
                 .frame(minHeight: 88)
+        } header: {
+            if configuresKeyboardPan {
+                Text(title).useNativeInteractiveKeyboardPan()
+            } else {
+                Text(title)
+            }
         }
     }
 }
@@ -560,6 +567,8 @@ private final class KeyboardScrollProbe: UIView {
         isUserInteractionEnabled = false
         #if DEBUG
         // This publishes the real keyboard geometry only to simulator accessibility tests.
+        NotificationCenter.default.addObserver(self, selector: #selector(recordKeyboardFrame(_:)),
+            name: UIResponder.keyboardWillShowNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(recordKeyboardFrame(_:)),
             name: UIResponder.keyboardDidShowNotification, object: nil)
         #endif

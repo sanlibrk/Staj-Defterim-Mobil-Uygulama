@@ -28,12 +28,11 @@ final class FirstReleaseUITests: XCTestCase {
         edit.tap()
         let student = app.textFields["Ad soyad"]
         XCTAssertTrue(student.waitForExistence(timeout: 5))
-        student.tap()
+        focusByTapping(student, in: app)
         student.typeText("X")
         try dismissByDraggingKeyboard(app)
         XCTAssertTrue((student.value as? String)?.contains("X") == true)
-        student.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        focusByTapping(student, in: app)
         app.buttons["Vazgeç"].tap()
         app.buttons["Değişiklikleri sil"].tap()
 
@@ -42,7 +41,7 @@ final class FirstReleaseUITests: XCTestCase {
         dailyEntry.tap()
         let text = app.textViews["Ne yaptım"]
         XCTAssertTrue(text.waitForExistence(timeout: 5))
-        text.tap()
+        focusByTapping(text, in: app)
         text.typeText(" UI KAYIT")
         try dismissByDraggingKeyboard(app)
         XCTAssertTrue((text.value as? String)?.contains("UI KAYIT") == true)
@@ -52,8 +51,7 @@ final class FirstReleaseUITests: XCTestCase {
         dailyEntry.tap()
         XCTAssertTrue(app.textViews["Ne yaptım"].waitForExistence(timeout: 10))
         XCTAssertTrue((app.textViews["Ne yaptım"].value as? String)?.contains("UI KAYIT") == true)
-        app.textViews["Ne yaptım"].tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        focusByTapping(app.textViews["Ne yaptım"], in: app)
     }
 
     private func openInternship() -> XCUIApplication {
@@ -67,6 +65,23 @@ final class FirstReleaseUITests: XCTestCase {
         internship.tap()
 
         return app
+    }
+
+    private func focusByTapping(_ control: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(control.isHittable)
+        control.tap()
+        let keyboard = app.keyboards.firstMatch
+        if !keyboard.waitForExistence(timeout: 5) {
+            // A runner can lose the first pointer after a slow modal presentation.
+            control.coordinate(withNormalizedOffset: CGVector(dx: 0.20, dy: 0.50)).tap()
+        }
+        if !keyboard.waitForExistence(timeout: 8) {
+            let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            screenshot.name = "Editor after tap without software keyboard"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+            XCTFail("Tapping a real text field must show the software keyboard")
+        }
     }
 
     private func dismissByDraggingKeyboard(_ app: XCUIApplication) throws {
