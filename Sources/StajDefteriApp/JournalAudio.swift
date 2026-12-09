@@ -256,6 +256,7 @@ struct EntryDraftSheet: View {
                 if showsPreview, let binding = Binding($draft) {
                     Text("Word’e aktarılacak metni gözden geçirin. İsterseniz burada düzenleyin.")
                         .foregroundStyle(.secondary)
+                        .useNativeInteractiveKeyboardPan()
                     draftField("Ne yaptım", text: binding.work)
                     draftField("Nasıl yaptım", text: binding.method)
                     draftField("Sonuç", text: binding.result)
@@ -275,6 +276,7 @@ struct EntryDraftSheet: View {
                 } else {
                     Text("Kısa notları uygun alanlara ekleyin. Ses notlarının düzenlenmiş metni “Ne yaptım” bölümüne eklenir. Fotoğraf açıklamaları kendi fotoğrafında kalır.")
                         .foregroundStyle(.secondary)
+                        .useNativeInteractiveKeyboardPan()
                     draftField("Kısa not: Ne yaptım", text: $notes.work)
                     draftField("Kısa not: Nasıl yaptım", text: $notes.method)
                     draftField("Kısa not: Sonuç", text: $notes.result)
@@ -287,7 +289,6 @@ struct EntryDraftSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.always, axes: .vertical)
-            .keyboardEdgeDragSurface()
             .navigationTitle("Günlük taslağı")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

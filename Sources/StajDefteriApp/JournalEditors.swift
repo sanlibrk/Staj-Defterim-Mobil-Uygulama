@@ -36,6 +36,7 @@ struct InternshipEditor: View {
                 Section {
                     TextField("Ad soyad", text: $internship.studentName)
                         .textContentType(.name)
+                        .useNativeInteractiveKeyboardPan()
                     TextField("Okul", text: $internship.school)
                     TextField("Bölüm", text: $internship.department)
                     TextField("Öğrenci numarası", text: $internship.studentNumber)
@@ -60,7 +61,6 @@ struct InternshipEditor: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.always, axes: .vertical)
-            .keyboardEdgeDragSurface()
             .disabled(isSaving)
             .navigationTitle(isNew ? "Yeni staj" : "Stajı düzenle")
             .navigationBarTitleDisplayMode(.inline)
@@ -145,6 +145,7 @@ struct EntryEditor: View {
         NavigationStack {
             Form {
                 DatePicker("Tarih", selection: $entry.date.dateValue, displayedComponents: .date)
+                    .useNativeInteractiveKeyboardPan()
                 EntryField("Ne yaptım", text: $entry.work)
                 EntryField("Nasıl yaptım", text: $entry.method)
                 EntryField("Sonuç", text: $entry.result)
@@ -185,7 +186,6 @@ struct EntryEditor: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.always, axes: .vertical)
-            .keyboardEdgeDragSurface()
             .disabled(isSaving)
             .navigationTitle(isNew ? "Yeni günlük kayıt" : "Günlüğü düzenle")
             .navigationBarTitleDisplayMode(.inline)
@@ -437,10 +437,10 @@ private struct TranscriptReviewSheet: View {
                 TextEditor(text: $review.text)
                     .frame(minHeight: 120)
                     .accessibilityLabel("Ses tanıma önizlemesi")
+                    .useNativeInteractiveKeyboardPan()
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.always, axes: .vertical)
-            .keyboardEdgeDragSurface()
             .navigationTitle("Türkçe ses metni")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -528,67 +528,88 @@ private extension View {
 }
 
 
-// An actual scroll surface fills the region directly above the docked keyboard.
+// Configure the existing UIKit scroll view; this probe has zero size and never handles touch.
 extension View {
-    func keyboardEdgeDragSurface() -> some View {
-        modifier(KeyboardEdgeDragModifier())
+    func useNativeInteractiveKeyboardPan() -> some View {
+        background(alignment: .topLeading) {
+            KeyboardScrollConfiguration()
+                .frame(width: 0, height: 0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 }
 
-private struct KeyboardEdgeDragModifier: ViewModifier {
-    @State private var keyboardVisible = false
+private struct KeyboardScrollConfiguration: UIViewRepresentable {
+    func makeUIView(context: Context) -> KeyboardScrollProbe {
+        KeyboardScrollProbe()
+    }
 
-    func body(content: Content) -> some View {
-        content
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if keyboardVisible {
-                    KeyboardEdgeScrollSurface()
-                        .frame(height: 32)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Klavyeyi aşağı sürükle")
-                        .accessibilityIdentifier("keyboard-edge-pan")
-                }
-            }
-            .background(Color(uiColor: .systemGroupedBackground))
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notification in
-                guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
-                      frame.height > 100 else { return }
-                keyboardVisible = true
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
-                // Retain the pan surface through UIKit's interactive animation, including cancellation.
-                keyboardVisible = false
-            }
+    func updateUIView(_ view: KeyboardScrollProbe, context: Context) {
+        view.applyConfiguration()
     }
 }
 
-private struct KeyboardEdgeScrollSurface: UIViewRepresentable {
-    func makeUIView(context: Context) -> KeyboardEdgeScrollView {
-        KeyboardEdgeScrollView()
-    }
+private final class KeyboardScrollProbe: UIView {
+    #if DEBUG
+    private var keyboardTop: CGFloat?
+    #endif
 
-    func updateUIView(_ view: KeyboardEdgeScrollView, context: Context) {}
-}
-
-private final class KeyboardEdgeScrollView: UIScrollView {
     init() {
         super.init(frame: .zero)
-        contentInsetAdjustmentBehavior = .never
-        keyboardDismissMode = .interactive
-        alwaysBounceVertical = true
-        showsVerticalScrollIndicator = false
-        showsHorizontalScrollIndicator = false
-        // The surface stays interactive even though it does not render anything.
-        isOpaque = false
-        backgroundColor = .clear
-        accessibilityIdentifier = "keyboard-edge-pan"
+        isUserInteractionEnabled = false
+        #if DEBUG
+        // This publishes the real keyboard geometry only to simulator accessibility tests.
+        NotificationCenter.default.addObserver(self, selector: #selector(recordKeyboardFrame(_:)),
+            name: UIResponder.keyboardDidShowNotification, object: nil)
+        #endif
     }
 
     required init?(coder: NSCoder) { return nil }
 
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        applyConfiguration()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        applyConfiguration()
+        DispatchQueue.main.async { [weak self] in self?.applyConfiguration() }
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
-        let targetSize = CGSize(width: bounds.width, height: bounds.height + 1)
-        if contentSize != targetSize { contentSize = targetSize }
+        applyConfiguration()
     }
+
+    func applyConfiguration() {
+        // The nearest ancestor represents the Form, not the separate system keyboard.
+        var ancestor = superview
+        while let current = ancestor {
+            if let scroll = current as? UIScrollView {
+                if scroll.keyboardDismissMode != .interactive { scroll.keyboardDismissMode = .interactive }
+                if !scroll.alwaysBounceVertical { scroll.alwaysBounceVertical = true }
+                if !scroll.bounces { scroll.bounces = true }
+                #if DEBUG
+                if let keyboardTop {
+                    scroll.accessibilityIdentifier = "native-form-keyboard-top:\(Int(keyboardTop.rounded()))"
+                } else if scroll.accessibilityIdentifier == nil {
+                    scroll.accessibilityIdentifier = "native-interactive-keyboard-form"
+                }
+                #endif
+                return
+            }
+            ancestor = current.superview
+        }
+    }
+
+    #if DEBUG
+    @objc private func recordKeyboardFrame(_ notification: Notification) {
+        guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+              frame.height > 100 else { return }
+        keyboardTop = frame.minY
+        applyConfiguration()
+    }
+    #endif
 }

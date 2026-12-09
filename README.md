@@ -23,7 +23,7 @@ Staj içindeki **Word’e aktar** bölümünden **Tek gün seç** ile kaydedilmi
 
 ### Klavyeyi kaydırarak kapatma
 
-Staj bilgileri, günlük, günlük taslağı ve Türkçe ses metni ekranlarında klavye açıkken, hemen üstündeki form içeriğini aşağı sürükleyerek klavyeyi hareketle birlikte indirebilirsiniz. Bunun için ekranda yeni bir tutamaç, çizgi veya düğme görünmez. Hareket kaydetmez, metni silmez ve düzenleme ekranından çıkmaz.
+Staj bilgileri, günlük, günlük taslağı ve Türkçe ses metni ekranlarında klavye açıkken, hemen üstündeki form içeriğini aşağı sürükleyerek klavyeyi hareketle birlikte indirebilirsiniz. Hareket doğrudan mevcut form alanından başlar; ek bir tutamaç, düğme veya boşluk yoktur. Hareket kaydetmez, metni silmez ve düzenleme ekranından çıkmaz.
 
 Cihaz kontrolü: Kısa staj formunda ve uzun günlük alanında metin yazın. Klavyenin hemen üstünden aşağı çekin; kısa çekişten geri dönmeyi, tam çekişle kapanmayı ve metne dokununca klavyenin tekrar açılmasını deneyin. Metin seçiminin, fotoğraf/ses açıklamalarının ve **Kaydet** davranışının değişmediğini kontrol edin. iPhone yazılım klavyesiyle (simülatör kullanıyorsanız donanım klavyesi bağlantısı kapalıyken) deneyin.
 

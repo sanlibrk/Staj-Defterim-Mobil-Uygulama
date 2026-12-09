@@ -52,6 +52,8 @@ final class FirstReleaseUITests: XCTestCase {
         dailyEntry.tap()
         XCTAssertTrue(app.textViews["Ne yaptım"].waitForExistence(timeout: 10))
         XCTAssertTrue((app.textViews["Ne yaptım"].value as? String)?.contains("UI KAYIT") == true)
+        app.textViews["Ne yaptım"].tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     }
 
     private func openInternship() -> XCUIApplication {
@@ -76,18 +78,23 @@ final class FirstReleaseUITests: XCTestCase {
         before.name = "Keyboard before drag"
         before.lifetime = .keepAlways
         add(before)
-        let surface = app.descendants(matching: .any).matching(identifier: "keyboard-edge-pan").firstMatch
-        XCTAssertTrue(surface.waitForExistence(timeout: 5))
-        let edge = surface.frame
-        XCTAssertGreaterThan(edge.height, 10)
-        // XCTest can exclude the candidate and accessory area from the keyboard’s AX frame.
-        // The strip itself is in the keyboard safe-area inset; start at its adjacent edge.
-        XCTAssertGreaterThanOrEqual(frame.minY - edge.maxY, -8)
-        XCTAssertLessThanOrEqual(frame.minY - edge.maxY, 100)
-        let start = surface.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.80))
+        let prefix = "native-form-keyboard-top:"
+        let form = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
+        XCTAssertTrue(form.waitForExistence(timeout: 8))
+        let formFrame = form.frame
+        let keyboardTop = try XCTUnwrap(Double(form.identifier.dropFirst(prefix.count)))
+        XCTAssertLessThanOrEqual(abs(CGFloat(keyboardTop) - frame.minY), 80)
+        let actualEdgeY = min(formFrame.maxY, CGFloat(keyboardTop))
+        XCTAssertGreaterThan(actualEdgeY - formFrame.minY, 40)
+        XCTAssertLessThanOrEqual(CGFloat(keyboardTop) - actualEdgeY, 24, "The existing form must reach the keyboard edge")
         let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        let start = origin.withOffset(CGVector(
+            dx: formFrame.midX - app.frame.minX,
+            dy: actualEdgeY - 8 - app.frame.minY
+        ))
         let end = origin.withOffset(CGVector(
-            dx: edge.midX - app.frame.minX,
+            dx: formFrame.midX - app.frame.minX,
             dy: frame.minY - app.frame.minY + frame.height * 0.96
         ))
         start.press(forDuration: 0.04, thenDragTo: end)
@@ -98,7 +105,7 @@ final class FirstReleaseUITests: XCTestCase {
             after.name = "Keyboard after drag"
             after.lifetime = .keepAlways
             add(after)
-            print("Keyboard before drag: \(frame); current: \(keyboard.frame); edge surface: \(edge); app: \(app.frame)")
+            print("Keyboard before drag: \(frame); current: \(keyboard.frame); real keyboard top: \(keyboardTop); form frame: \(formFrame); app: \(app.frame)")
         }
         XCTAssertEqual(result, .completed, "A drag starting at the keyboard’s actual upper edge should dismiss it")
     }
