@@ -105,3 +105,12 @@ jobs:
           xcrun simctl terminate "$device" "$bundle_id"
 
           bash scripts/verify-first-release-ui.sh "$device" "$bundle_id" "$build"
+
+      - name: Keep keyboard diagnostics for synthetic simulator tests
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure() && (github.ref_name == 'ios/first-update-daily-docx' || (github.event_name == 'pull_request' && github.head_ref == 'ios/first-update-daily-docx' && github.event.pull_request.head.repo.full_name == github.repository))
+        with:
+          name: staj-keyboard-simulator-diagnostics
+          path: ${{ runner.temp }}/staj-keyboard.xcresult
+          if-no-files-found: ignore
+          retention-days: 3

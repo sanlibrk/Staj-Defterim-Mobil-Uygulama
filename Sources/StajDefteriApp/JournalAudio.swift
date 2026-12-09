@@ -287,6 +287,7 @@ struct EntryDraftSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.always, axes: .vertical)
+            .keyboardEdgeDragSurface()
             .navigationTitle("Günlük taslağı")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -7,10 +7,7 @@ import UIKit
 
 @MainActor
 struct InternshipEditor: View {
-    private enum TextFieldFocus: Hashable { case name, school, department, number, workplace }
-
     @Environment(\.dismiss) private var dismiss
-    @FocusState private var focusedField: TextFieldFocus?
     @State private var internship: Internship
     @State private var isSaving = false
     @State private var showsDiscard = false
@@ -38,14 +35,10 @@ struct InternshipEditor: View {
             Form {
                 Section {
                     TextField("Ad soyad", text: $internship.studentName)
-                        .focused($focusedField, equals: .name)
                         .textContentType(.name)
                     TextField("Okul", text: $internship.school)
-                        .focused($focusedField, equals: .school)
                     TextField("Bölüm", text: $internship.department)
-                        .focused($focusedField, equals: .department)
                     TextField("Öğrenci numarası", text: $internship.studentNumber)
-                        .focused($focusedField, equals: .number)
                 } header: {
                     Text("Öğrenci bilgileri")
                 } footer: {
@@ -53,7 +46,6 @@ struct InternshipEditor: View {
                 }
                 Section {
                     TextField("Staj yeri", text: $internship.workplace)
-                        .focused($focusedField, equals: .workplace)
                         .textContentType(.organizationName)
                     DatePicker("Başlangıç", selection: $internship.startDate.dateValue, displayedComponents: .date)
                     DatePicker("Bitiş", selection: $internship.endDate.dateValue, displayedComponents: .date)
@@ -65,18 +57,10 @@ struct InternshipEditor: View {
                             .foregroundStyle(.red)
                     }
                 }
-                if focusedField != nil {
-                    // Keep a scrollable surface down to the keyboard edge, even if the short form fits.
-                    Color.clear
-                        .frame(height: 320)
-                        .contentShape(Rectangle())
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .accessibilityHidden(true)
-                }
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.always, axes: .vertical)
+            .keyboardEdgeDragSurface()
             .disabled(isSaving)
             .navigationTitle(isNew ? "Yeni staj" : "Stajı düzenle")
             .navigationBarTitleDisplayMode(.inline)
@@ -201,6 +185,7 @@ struct EntryEditor: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.always, axes: .vertical)
+            .keyboardEdgeDragSurface()
             .disabled(isSaving)
             .navigationTitle(isNew ? "Yeni günlük kayıt" : "Günlüğü düzenle")
             .navigationBarTitleDisplayMode(.inline)
@@ -455,6 +440,7 @@ private struct TranscriptReviewSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.always, axes: .vertical)
+            .keyboardEdgeDragSurface()
             .navigationTitle("Türkçe ses metni")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -538,5 +524,75 @@ private extension View {
             Button("Değişiklikleri sil", role: .destructive, action: confirm)
             Button("Düzenlemeye dön", role: .cancel) {}
         }
+    }
+}
+
+
+// An actual scroll surface fills the region directly above the docked keyboard.
+extension View {
+    func keyboardEdgeDragSurface() -> some View {
+        modifier(KeyboardEdgeDragModifier())
+    }
+}
+
+private struct KeyboardEdgeDragModifier: ViewModifier {
+    @State private var keyboardVisible = false
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if keyboardVisible {
+                    KeyboardEdgeScrollSurface()
+                        .frame(height: 32)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Klavyeyi aşağı sürükle")
+                        .accessibilityIdentifier("keyboard-edge-pan")
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notification in
+                guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+                      frame.height > 100 else { return }
+                keyboardVisible = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
+                // Retain the pan surface through UIKit's interactive animation, including cancellation.
+                keyboardVisible = false
+            }
+    }
+}
+
+private struct KeyboardEdgeScrollSurface: UIViewRepresentable {
+    func makeUIView(context: Context) -> KeyboardEdgeScrollView {
+        KeyboardEdgeScrollView()
+    }
+
+    func updateUIView(_ view: KeyboardEdgeScrollView, context: Context) {}
+}
+
+private final class KeyboardEdgeScrollView: UIScrollView {
+    private let grip = UIView()
+
+    init() {
+        super.init(frame: .zero)
+        contentInsetAdjustmentBehavior = .never
+        keyboardDismissMode = .interactive
+        alwaysBounceVertical = true
+        showsVerticalScrollIndicator = false
+        showsHorizontalScrollIndicator = false
+        backgroundColor = .secondarySystemGroupedBackground
+        accessibilityIdentifier = "keyboard-edge-pan"
+        grip.backgroundColor = .tertiaryLabel
+        grip.layer.cornerRadius = 2
+        grip.isUserInteractionEnabled = false
+        addSubview(grip)
+    }
+
+    required init?(coder: NSCoder) { return nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let targetSize = CGSize(width: bounds.width, height: bounds.height + 1)
+        if contentSize != targetSize { contentSize = targetSize }
+        grip.frame = CGRect(x: (bounds.width - 30) / 2, y: 14, width: 30, height: 4)
     }
 }

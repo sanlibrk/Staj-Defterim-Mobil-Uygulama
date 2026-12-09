@@ -118,6 +118,7 @@ xcodebuild test \
   -project StajDefteri.xcodeproj -scheme StajDefteri \
   -configuration Debug -destination "platform=iOS Simulator,id=$device" \
   -parallel-testing-enabled NO -derivedDataPath "$build" \
+  -resultBundlePath "$RUNNER_TEMP/staj-keyboard.xcresult" \
   -only-testing:StajDefteriUITests/FirstReleaseUITests/testDragToDismissPreservesShortAndLongEdits CODE_SIGN_IDENTITY=- \
   || keyboard=$?
 printf 'Word UI exit=%s; Word content exit=%s; keyboard UI exit=%s\n' "$word_ui" "$word_files" "$keyboard"

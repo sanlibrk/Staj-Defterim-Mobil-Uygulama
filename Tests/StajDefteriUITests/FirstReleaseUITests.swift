@@ -72,14 +72,35 @@ final class FirstReleaseUITests: XCTestCase {
         XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
         let frame = keyboard.frame
         XCTAssertFalse(frame.isEmpty)
+        let before = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        before.name = "Keyboard before drag"
+        before.lifetime = .deleteOnSuccess
+        add(before)
+        let surface = app.descendants(matching: .any).matching(identifier: "keyboard-edge-pan").firstMatch
+        XCTAssertTrue(surface.waitForExistence(timeout: 5))
+        let edge = surface.frame
+        XCTAssertGreaterThan(edge.height, 10)
+        // XCTest can exclude the candidate and accessory area from the keyboard’s AX frame.
+        // The strip itself is in the keyboard safe-area inset; start at its adjacent edge.
+        XCTAssertGreaterThanOrEqual(frame.minY - edge.maxY, -8)
+        XCTAssertLessThanOrEqual(frame.minY - edge.maxY, 100)
+        let start = surface.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.80))
         let origin = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
-        let relativeX = frame.midX - app.frame.minX
-        let relativeY = frame.minY - app.frame.minY
-        let start = origin.withOffset(CGVector(dx: relativeX, dy: relativeY - 14))
-        let end = origin.withOffset(CGVector(dx: relativeX, dy: relativeY + frame.height * 0.96))
+        let end = origin.withOffset(CGVector(
+            dx: edge.midX - app.frame.minX,
+            dy: frame.minY - app.frame.minY + frame.height * 0.96
+        ))
         start.press(forDuration: 0.04, thenDragTo: end)
         let disappears = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: keyboard)
-        XCTAssertEqual(XCTWaiter.wait(for: [disappears], timeout: 10), .completed)
+        let result = XCTWaiter.wait(for: [disappears], timeout: 10)
+        if result != .completed {
+            let after = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            after.name = "Keyboard after drag"
+            after.lifetime = .keepAlways
+            add(after)
+            print("Keyboard before drag: \(frame); current: \(keyboard.frame); edge surface: \(edge); app: \(app.frame)")
+        }
+        XCTAssertEqual(result, .completed, "A drag starting at the keyboard’s actual upper-edge grip should dismiss it")
     }
 
     private func checkWordReadyAndDismiss(_ app: XCUIApplication) throws {
