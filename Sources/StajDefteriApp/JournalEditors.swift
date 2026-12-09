@@ -58,6 +58,8 @@ struct InternshipEditor: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollBounceBehavior(.always, axes: .vertical)
             .disabled(isSaving)
             .navigationTitle(isNew ? "Yeni staj" : "Stajı düzenle")
             .navigationBarTitleDisplayMode(.inline)
@@ -180,6 +182,8 @@ struct EntryEditor: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollBounceBehavior(.always, axes: .vertical)
             .disabled(isSaving)
             .navigationTitle(isNew ? "Yeni günlük kayıt" : "Günlüğü düzenle")
             .navigationBarTitleDisplayMode(.inline)
@@ -432,6 +436,8 @@ private struct TranscriptReviewSheet: View {
                     .frame(minHeight: 120)
                     .accessibilityLabel("Ses tanıma önizlemesi")
             }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollBounceBehavior(.always, axes: .vertical)
             .navigationTitle("Türkçe ses metni")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

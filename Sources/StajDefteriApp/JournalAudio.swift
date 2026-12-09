@@ -285,6 +285,8 @@ struct EntryDraftSheet: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollBounceBehavior(.always, axes: .vertical)
             .navigationTitle("Günlük taslağı")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
