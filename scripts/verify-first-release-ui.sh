@@ -32,14 +32,61 @@ for ix, date in enumerate(("2026-11-02", "2026-11-03"), start=1):
 }]}))
 PY
 
+export STAJ_UI_EXPORT_ROOT="$(mktemp -d "$RUNNER_TEMP/staj-ui-word.XXXXXX")"
+
+capture_exports() {
+  local current="$1" folder destination source name
+  [[ -d "$current" ]] || return 0
+  while IFS= read -r folder; do
+    for name in 'Staj Defteri - 2026-11-03.docx' 'Staj Defteri.docx'; do
+      destination="$STAJ_UI_EXPORT_ROOT/$name"
+      [[ -e "$destination" ]] && continue
+      for source in "$folder"/*/"$name"; do
+        [[ -f "$source" ]] || continue
+        # The app publishes a completed ZIP atomically; ignore staging files.
+        cp "$source" "$destination.part" && mv "$destination.part" "$destination" \
+          && printf 'Captured synthetic DOCX: %s\n' "$name"
+        break
+      done
+    done
+  done < <(find "$current" -type d -name StajDefteriExports -prune -print 2>/dev/null || true)
+}
+
+observe_exports() {
+  local current
+  while :; do
+    current="$(xcrun simctl get_app_container "$device" "$bundle_id" data 2>/dev/null)" || current="$data"
+    capture_exports "$current"
+    [[ "$current" == "$data" ]] || capture_exports "$data"
+    if [[ -f "$STAJ_UI_EXPORT_ROOT/Staj Defteri.docx" && -f "$STAJ_UI_EXPORT_ROOT/Staj Defteri - 2026-11-03.docx" ]]; then
+      return
+    fi
+    sleep 2
+  done
+}
+observe_exports &
+observer="$!"
+stop_observer() {
+  kill "$observer" 2>/dev/null || true
+  wait "$observer" 2>/dev/null || true
+}
+trap stop_observer EXIT
+
+word_ui=0
 xcodebuild test \
   -project StajDefteri.xcodeproj -scheme StajDefteri \
   -configuration Debug -destination "platform=iOS Simulator,id=$device" \
   -parallel-testing-enabled NO -derivedDataPath "$build" \
-  -only-testing:StajDefteriUITests/FirstReleaseUITests/testWordExportsThroughBothChoices CODE_SIGN_IDENTITY=-
+  -only-testing:StajDefteriUITests/FirstReleaseUITests/testWordExportsThroughBothChoices CODE_SIGN_IDENTITY=- \
+  || word_ui=$?
+stop_observer
+trap - EXIT
+current="$(xcrun simctl get_app_container "$device" "$bundle_id" data 2>/dev/null)" || current="$data"
+capture_exports "$current"
+[[ "$current" == "$data" ]] || capture_exports "$data"
 
-export STAJ_UI_EXPORT_ROOT="$data/tmp/StajDefteriExports"
-python3 - <<'PY'
+word_files=0
+python3 - <<'PY' || word_files=$?
 from pathlib import Path
 import os, zipfile, xml.etree.ElementTree as ET
 
@@ -49,9 +96,9 @@ expected = [
     ("Staj Defteri.docx", 2, True),
 ]
 for filename, count, all_days in expected:
-    files = list(root.glob(f"*/{filename}"))
-    assert len(files) == 1, (filename, files)
-    with zipfile.ZipFile(files[0]) as zipf:
+    captured = root / filename
+    assert captured.is_file(), (filename, sorted(item.name for item in root.iterdir()))
+    with zipfile.ZipFile(captured) as zipf:
         assert zipf.testzip() is None
         xml = ET.fromstring(zipf.read("word/document.xml"))
         xml_text = " ".join(xml.itertext())
@@ -66,8 +113,12 @@ for filename, count, all_days in expected:
     print(f"Verified {filename}: {count} image(s), correct journal days and captions.")
 PY
 
+keyboard=0
 xcodebuild test \
   -project StajDefteri.xcodeproj -scheme StajDefteri \
   -configuration Debug -destination "platform=iOS Simulator,id=$device" \
   -parallel-testing-enabled NO -derivedDataPath "$build" \
-  -only-testing:StajDefteriUITests/FirstReleaseUITests/testDragToDismissPreservesShortAndLongEdits CODE_SIGN_IDENTITY=-
+  -only-testing:StajDefteriUITests/FirstReleaseUITests/testDragToDismissPreservesShortAndLongEdits CODE_SIGN_IDENTITY=- \
+  || keyboard=$?
+printf 'Word UI exit=%s; Word content exit=%s; keyboard UI exit=%s\n' "$word_ui" "$word_files" "$keyboard"
+(( word_ui == 0 && word_files == 0 && keyboard == 0 ))
