@@ -7,7 +7,10 @@ import UIKit
 
 @MainActor
 struct InternshipEditor: View {
+    private enum TextFieldFocus: Hashable { case name, school, department, number, workplace }
+
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var focusedField: TextFieldFocus?
     @State private var internship: Internship
     @State private var isSaving = false
     @State private var showsDiscard = false
@@ -35,10 +38,14 @@ struct InternshipEditor: View {
             Form {
                 Section {
                     TextField("Ad soyad", text: $internship.studentName)
+                        .focused($focusedField, equals: .name)
                         .textContentType(.name)
                     TextField("Okul", text: $internship.school)
+                        .focused($focusedField, equals: .school)
                     TextField("Bölüm", text: $internship.department)
+                        .focused($focusedField, equals: .department)
                     TextField("Öğrenci numarası", text: $internship.studentNumber)
+                        .focused($focusedField, equals: .number)
                 } header: {
                     Text("Öğrenci bilgileri")
                 } footer: {
@@ -46,6 +53,7 @@ struct InternshipEditor: View {
                 }
                 Section {
                     TextField("Staj yeri", text: $internship.workplace)
+                        .focused($focusedField, equals: .workplace)
                         .textContentType(.organizationName)
                     DatePicker("Başlangıç", selection: $internship.startDate.dateValue, displayedComponents: .date)
                     DatePicker("Bitiş", selection: $internship.endDate.dateValue, displayedComponents: .date)
@@ -56,6 +64,15 @@ struct InternshipEditor: View {
                         Text("Bitiş tarihi başlangıç tarihinden önce olamaz.")
                             .foregroundStyle(.red)
                     }
+                }
+                if focusedField != nil {
+                    // Keep a scrollable surface down to the keyboard edge, even if the short form fits.
+                    Color.clear
+                        .frame(height: 320)
+                        .contentShape(Rectangle())
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .accessibilityHidden(true)
                 }
             }
             .scrollDismissesKeyboard(.interactively)

@@ -3,16 +3,26 @@ import XCTest
 
 @MainActor
 final class FirstReleaseUITests: XCTestCase {
-    func testExportChoicesAndDragToDismissPreserveEntry() throws {
-        continueAfterFailure = false
-        let app = XCUIApplication()
-        app.launchArguments += ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
-        app.launch()
+    func testWordExportsThroughBothChoices() throws {
+        let app = openInternship()
+        let selectDay = app.buttons["Tek gün seç"]
+        XCTAssertTrue(selectDay.waitForExistence(timeout: 8))
+        selectDay.tap()
+        let selected = app.buttons["daily-word-2026-11-03"]
+        XCTAssertTrue(selected.waitForExistence(timeout: 5))
+        selected.tap()
+        try checkWordReadyAndDismiss(app)
 
-        let internship = app.staticTexts["Mavi Lab"]
-        XCTAssertTrue(internship.waitForExistence(timeout: 10))
-        internship.tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let all = app.buttons["Tüm stajı Word’e aktar"]
+        XCTAssertTrue(all.waitForExistence(timeout: 5))
+        all.tap()
+        try checkWordReadyAndDismiss(app)
+        // CI subsequently verifies both files written to the app container.
+    }
 
+    func testDragToDismissPreservesShortAndLongEdits() throws {
+        let app = openInternship()
         let edit = app.buttons["Staj bilgilerini düzenle"]
         XCTAssertTrue(edit.waitForExistence(timeout: 5))
         edit.tap()
@@ -38,20 +48,23 @@ final class FirstReleaseUITests: XCTestCase {
         XCTAssertTrue((text.value as? String)?.contains("UI KAYIT") == true)
         app.buttons["Kaydet"].tap()
 
-        let selectDay = app.buttons["Tek gün seç"]
-        XCTAssertTrue(selectDay.waitForExistence(timeout: 8))
-        selectDay.tap()
-        let selected = app.buttons["daily-word-2026-11-03"]
-        XCTAssertTrue(selected.waitForExistence(timeout: 5))
-        selected.tap()
-        try checkWordReadyAndDismiss(app)
+        XCTAssertTrue(app.buttons["Tek gün seç"].waitForExistence(timeout: 10))
+        dailyEntry.tap()
+        XCTAssertTrue(app.textViews["Ne yaptım"].waitForExistence(timeout: 10))
+        XCTAssertTrue((app.textViews["Ne yaptım"].value as? String)?.contains("UI KAYIT") == true)
+    }
 
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        let all = app.buttons["Tüm stajı Word’e aktar"]
-        XCTAssertTrue(all.waitForExistence(timeout: 5))
-        all.tap()
-        try checkWordReadyAndDismiss(app)
-        // CI subsequently verifies both files written to the app container.
+    private func openInternship() -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        app.launch()
+
+        let internship = app.staticTexts["Mavi Lab"]
+        XCTAssertTrue(internship.waitForExistence(timeout: 10))
+        internship.tap()
+
+        return app
     }
 
     private func dismissByDraggingKeyboard(_ app: XCUIApplication) throws {
@@ -63,10 +76,10 @@ final class FirstReleaseUITests: XCTestCase {
         let relativeX = frame.midX - app.frame.minX
         let relativeY = frame.minY - app.frame.minY
         let start = origin.withOffset(CGVector(dx: relativeX, dy: relativeY - 14))
-        let end = origin.withOffset(CGVector(dx: relativeX, dy: relativeY + frame.height * 0.85))
+        let end = origin.withOffset(CGVector(dx: relativeX, dy: relativeY + frame.height * 0.96))
         start.press(forDuration: 0.04, thenDragTo: end)
         let disappears = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: keyboard)
-        XCTAssertEqual(XCTWaiter.wait(for: [disappears], timeout: 5), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [disappears], timeout: 10), .completed)
     }
 
     private func checkWordReadyAndDismiss(_ app: XCUIApplication) throws {

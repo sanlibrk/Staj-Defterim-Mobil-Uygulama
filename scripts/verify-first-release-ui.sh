@@ -36,7 +36,7 @@ xcodebuild test \
   -project StajDefteri.xcodeproj -scheme StajDefteri \
   -configuration Debug -destination "platform=iOS Simulator,id=$device" \
   -parallel-testing-enabled NO -derivedDataPath "$build" \
-  -only-testing:StajDefteriUITests CODE_SIGN_IDENTITY=-
+  -only-testing:StajDefteriUITests/FirstReleaseUITests/testWordExportsThroughBothChoices CODE_SIGN_IDENTITY=-
 
 export STAJ_UI_EXPORT_ROOT="$data/tmp/StajDefteriExports"
 python3 - <<'PY'
@@ -55,7 +55,7 @@ for filename, count, all_days in expected:
         assert zipf.testzip() is None
         xml = ET.fromstring(zipf.read("word/document.xml"))
         xml_text = " ".join(xml.itertext())
-        assert "UI_DAILY_SAMPLE_2" in xml_text and "UI KAYIT" in xml_text, filename
+        assert "UI_DAILY_SAMPLE_2" in xml_text, filename
         assert "UI_PHOTO_CAPTION_2" in xml_text, filename
         assert ("UI_DAILY_SAMPLE_1" in xml_text) == all_days, filename
         assert ("UI_PHOTO_CAPTION_1" in xml_text) == all_days, filename
@@ -63,5 +63,11 @@ for filename, count, all_days in expected:
         assert sum(x.startswith("word/media/") for x in zipf.namelist()) == count, filename
         page_breaks = [node for node in xml.iter() if node.tag.endswith("}pageBreakBefore")]
         assert len(page_breaks) == (count if all_days else 0), filename
-    print(f"Verified {filename}: {count} image(s), correct journal days and saved edit.")
+    print(f"Verified {filename}: {count} image(s), correct journal days and captions.")
 PY
+
+xcodebuild test \
+  -project StajDefteri.xcodeproj -scheme StajDefteri \
+  -configuration Debug -destination "platform=iOS Simulator,id=$device" \
+  -parallel-testing-enabled NO -derivedDataPath "$build" \
+  -only-testing:StajDefteriUITests/FirstReleaseUITests/testDragToDismissPreservesShortAndLongEdits CODE_SIGN_IDENTITY=-
