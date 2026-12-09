@@ -549,6 +549,7 @@ private struct KeyboardEdgeDragModifier: ViewModifier {
                         .accessibilityIdentifier("keyboard-edge-pan")
                 }
             }
+            .background(Color(uiColor: .systemGroupedBackground))
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notification in
                 guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
                       frame.height > 100 else { return }
@@ -570,8 +571,6 @@ private struct KeyboardEdgeScrollSurface: UIViewRepresentable {
 }
 
 private final class KeyboardEdgeScrollView: UIScrollView {
-    private let grip = UIView()
-
     init() {
         super.init(frame: .zero)
         contentInsetAdjustmentBehavior = .never
@@ -579,12 +578,10 @@ private final class KeyboardEdgeScrollView: UIScrollView {
         alwaysBounceVertical = true
         showsVerticalScrollIndicator = false
         showsHorizontalScrollIndicator = false
-        backgroundColor = .secondarySystemGroupedBackground
+        // The surface stays interactive even though it does not render anything.
+        isOpaque = false
+        backgroundColor = .clear
         accessibilityIdentifier = "keyboard-edge-pan"
-        grip.backgroundColor = .tertiaryLabel
-        grip.layer.cornerRadius = 2
-        grip.isUserInteractionEnabled = false
-        addSubview(grip)
     }
 
     required init?(coder: NSCoder) { return nil }
@@ -593,6 +590,5 @@ private final class KeyboardEdgeScrollView: UIScrollView {
         super.layoutSubviews()
         let targetSize = CGSize(width: bounds.width, height: bounds.height + 1)
         if contentSize != targetSize { contentSize = targetSize }
-        grip.frame = CGRect(x: (bounds.width - 30) / 2, y: 14, width: 30, height: 4)
     }
 }

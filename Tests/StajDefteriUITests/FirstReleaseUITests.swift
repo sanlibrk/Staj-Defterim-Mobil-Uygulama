@@ -74,7 +74,7 @@ final class FirstReleaseUITests: XCTestCase {
         XCTAssertFalse(frame.isEmpty)
         let before = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         before.name = "Keyboard before drag"
-        before.lifetime = .deleteOnSuccess
+        before.lifetime = .keepAlways
         add(before)
         let surface = app.descendants(matching: .any).matching(identifier: "keyboard-edge-pan").firstMatch
         XCTAssertTrue(surface.waitForExistence(timeout: 5))
@@ -100,7 +100,7 @@ final class FirstReleaseUITests: XCTestCase {
             add(after)
             print("Keyboard before drag: \(frame); current: \(keyboard.frame); edge surface: \(edge); app: \(app.frame)")
         }
-        XCTAssertEqual(result, .completed, "A drag starting at the keyboard’s actual upper-edge grip should dismiss it")
+        XCTAssertEqual(result, .completed, "A drag starting at the keyboard’s actual upper edge should dismiss it")
     }
 
     private func checkWordReadyAndDismiss(_ app: XCUIApplication) throws {

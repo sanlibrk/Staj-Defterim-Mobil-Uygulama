@@ -59,19 +59,19 @@ jobs:
           test -f "$app/Assets.car"
           test "$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)" -ge 26
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = 1.0
-          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")" = 2
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")" = 3
           test "$(/usr/libexec/PlistBuddy -c 'Print StajPrivacyPolicyURL' "$app/Info.plist")" = "$PRIVACY_URL"
           test "$(/usr/libexec/PlistBuddy -c 'Print StajSupportURL' "$app/Info.plist")" = "$SUPPORT_URL"
           test ! -e "$app/embedded.mobileprovision"
           test ! -e "$app/_CodeSignature/CodeResources"
-          ditto -c -k --keepParent "$archive" "$RUNNER_TEMP/StajDefterim-1.0-build2-unsigned.xcarchive.zip"
+          ditto -c -k --keepParent "$archive" "$RUNNER_TEMP/StajDefterim-1.0-build3-unsigned.xcarchive.zip"
 
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: github.ref_name == 'ios/first-update-daily-docx' || (github.event_name == 'pull_request' && github.head_ref == 'ios/first-update-daily-docx' && github.event.pull_request.head.repo.full_name == github.repository)
         with:
-          name: StajDefterim-1.0-build2-unsigned
-          path: ${{ runner.temp }}/StajDefterim-1.0-build2-unsigned.xcarchive.zip
+          name: StajDefterim-1.0-build3-unsigned
+          path: ${{ runner.temp }}/StajDefterim-1.0-build3-unsigned.xcarchive.zip
           if-no-files-found: error
           retention-days: 3
 
@@ -106,11 +106,11 @@ jobs:
 
           bash scripts/verify-first-release-ui.sh "$device" "$bundle_id" "$build"
 
-      - name: Keep keyboard diagnostics for synthetic simulator tests
+      - name: Keep keyboard screenshots for synthetic simulator tests
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: failure() && (github.ref_name == 'ios/first-update-daily-docx' || (github.event_name == 'pull_request' && github.head_ref == 'ios/first-update-daily-docx' && github.event.pull_request.head.repo.full_name == github.repository))
+        if: "!cancelled() && (github.ref_name == 'ios/first-update-daily-docx' || (github.event_name == 'pull_request' && github.head_ref == 'ios/first-update-daily-docx' && github.event.pull_request.head.repo.full_name == github.repository))"
         with:
-          name: staj-keyboard-simulator-diagnostics
+          name: staj-keyboard-simulator-evidence
           path: ${{ runner.temp }}/staj-keyboard.xcresult
           if-no-files-found: ignore
           retention-days: 3
