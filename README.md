@@ -1,15 +1,19 @@
-# Staj Defteri
+# Staj Defterim
 
-Staj Defteri, öğrencilerin staj bilgilerini ve günlük çalışmalarını kaydedip düzenlenebilir bir Word raporuna dönüştürdüğü ücretsiz bir iOS uygulamasıdır. SwiftUI ile geliştirilmiştir ve iOS 17 ve üzerini hedefler. Kayıt, fotoğraf işleme ve DOCX üretimi cihazda gerçekleşir.
+Staj Defterim, öğrencilerin staj bilgilerini, günlük çalışmalarını ve açıklamalı fotoğraflarını kaydedip düzenlenebilir bir Word raporuna dönüştürür. iOS istemcisi SwiftUI, Android istemcisi Flutter ile geliştirilmiştir. Staj kayıtları ve DOCX üretimi cihazda gerçekleşir.
 
 ## Platform sürümleri
 
-| Platform | İstemci ve kaynak | Doğrulama / durum |
-| --- | --- | --- |
-| iOS / iPadOS 17+ | [SwiftUI uygulaması](Sources/StajDefteriApp) · [Xcode projesi](StajDefteri.xcodeproj) | **1.0 (1), Apple inceleme sırasında.** 7 Aralık 2026’da fiziksel iPhone videosu ve 2.1 yanıtıyla yeniden gönderildi; henüz mağazada değil. Sesli not, desteklenen cihazlarda yerel Türkçe konuşma dökümü ve günlük taslağı için [inceleme sürümüne](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809) bakın. |
-| Android 7.0+ | [Flutter uygulaması ve kurulum](android-flutter/README.md) · [Google Play hazırlığı](android-flutter/docs/yayin.md) | Yerel staj ve günlük kayıtları, açıklamalı fotoğraflar, ses kaydı, desteklenen cihazlarda canlı Türkçe dikte, düzenlenebilir taslak ve DOCX. 14 otomatik test geçti; deneme APK’sı var, Google Play yayını yoktur. |
+Aşağıdaki kaynaklar platforma göre ayrıdır. `main` ders belgeleri ile temel istemcileri içerir; mağaza adaylarının kodu aşağıda bağlantısı verilen ayrı dallardadır.
 
-Android projesi kendi klasöründen derlenir; aşağıdaki iOS kurulum adımları ve kaynak düzeni değişmez. Her iki istemcide Word çıktısına metin ve açıklamalı fotoğraflar aktarılır; ham ses eklenmez.
+| Platform | Kaynak ve sürüm | Durum |
+| --- | --- | --- |
+| iOS / iPadOS 17+ | [SwiftUI inceleme adayı, 1.0 (1)](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809) · [İnceleme dalı](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/ios/app-store-review) | 7 Aralık 2026’da fiziksel iPhone kaydı ve 2.1 yanıtıyla yeniden gönderildi. Son doğrulanan durum: **Waiting for Review**. Mağaza yayını doğrulanmadı. |
+| Android 7.0+ | [Flutter temel sürümü, 1.0.0 (1)](android-flutter/README.md) · [Ayrı Google Play adayı](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/12a2121362aa842b8a0097c20db9e678f3d786eb/android-flutter) | Temel sürüm için deneme APK’sı ve 14 otomatik test kaydı var. Daha yeni aday kodu Google Play’e gönderilmiş veya yayımlanmış bir sürüm olarak doğrulanmadı. |
+
+- **iOS inceleme adayı:** Günlüğe yerel sesli not ekleme, uyumlu cihazda kayıtlı sesi çevrim dışı Türkçe metne dönüştürme ve onaylanabilir günlük taslağı. Çevrim dışı tanıma kullanılamadığında sesli not ve elle düzenleme kullanılabilir.
+- **Android temel sürümü (`main`):** Yerel ses kaydı, desteklenen Android 12+ cihazlarda canlı çevrim dışı Türkçe dikte ve onaylanabilir günlük taslağı. **Ayrı Play adayı**, kayıtlı sesi cihazda çözümleme özelliğini de ekler. [Adayın yayın hazırlığı](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/blob/12a2121362aa842b8a0097c20db9e678f3d786eb/android-flutter/docs/yayin.md)
+- Her iki platformun Word çıktısına kaydedilen metin ve açıklamalı fotoğraflar girer; ham ses dosyası eklenmez.
 
 ## Mobil Uygulama Geliştirme dersi: proje raporu ve sunum
 
@@ -18,7 +22,7 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 - [Ayrıntılı proje raporu (PDF)](docs/ders/Staj-Defterim-Proje-Raporu.pdf) · [GitHub’da okunabilir metin](docs/ders/Staj-Defterim-Proje-Raporu.md)
 - [Ders sunumu (PDF)](docs/ders/Staj-Defterim-Ders-Sunumu.pdf) · [Düzenlenebilir rapor (Word)](docs/ders/Staj-Defterim-Proje-Raporu.docx)
 - [Fikirden yeniden incelemeye: geliştirme ve yayın vaka incelemesi](docs/ders/PROJE-SURECI.md)
-- **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** İlk gönderimde Apple 2.1 kapsamında fiziksel video ve ek bilgi istedi. Yanıt ve video eklendi; 7 Aralık 2026’da aynı sürüm yeniden incelemeye gönderildi. Durum **Waiting for Review**; mağaza yayını yok. Android yayını bu teslim kapsamında değildir.
+- **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** İlk gönderimde Apple 2.1 kapsamında fiziksel video ve ek bilgi istedi. Yanıt ve video eklendi; 7 Aralık 2026’da aynı sürüm yeniden incelemeye gönderildi. Son doğrulanan durum **Waiting for Review**. Mağazada yayımlandığı doğrulanmadı.
 
 ## Kullanım
 
@@ -30,6 +34,10 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 <img src="docs/media/docx-preview.png" alt="Word'de açılan örnek DOCX'in tarihli günlük sayfası, çalışma alanları ve açıklamalı gömülü görseli" width="500">
 
 *Test verileriyle üretilen bir günlük sayfası. Görüntü Microsoft Word çıktısından alınmıştır.*
+
+## Planlanan geliştirme
+
+- **Bir günü ayrı Word dosyası olarak dışa aktarma:** Seçilen günlük, kendi metni ve açıklamalı fotoğraflarıyla tek bir DOCX dosyası olarak kaydedilebilecek. Stajın tamamını tek belgede dışa aktaran mevcut seçenek korunacak. Bu özellik henüz yayımlanmadı.
 
 ## Mimari
 
@@ -50,6 +58,8 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 [Swift testleri](Tests/StajDefteriCoreTests) · [iOS CI sonuçları](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/workflows/ios.yml)
 
 ## Yerelde çalıştırma
+
+Aşağıdaki adımlar iOS içindir. Sesli not ve döküm dâhil inceleme adayını denemek için Xcode’u açmadan önce yukarıdaki iOS aday commit’ine geçin. Android’i kendi klasöründeki [Flutter talimatlarıyla](android-flutter/README.md) çalıştırın.
 
 iOS uygulamasını çalıştırmak için macOS üzerinde Xcode 15 veya üzeri gerekir.
 
