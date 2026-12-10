@@ -4,7 +4,7 @@
 
 Staj günlerini tek yerde takip edin. Kısa notlarınızı, açıklamalı fotoğraflarınızı ve ses kayıtlarınızı ekleyin; stajın tamamını tarih sıralı, düzenlenebilir bir Word belgesine dönüştürün.
 
-**App Store’a gönderilen iOS sürümü:** **1.0 (1)** · iOS/iPadOS 17+ · Türkçe · Ücretsiz, reklamsız, hesap gerektirmez. **Son doğrulanan başvuru durumu:** 7 Aralık 2026 itibarıyla Apple incelemesi bekleniyordu. Herkese açık App Store yayını doğrulanmadı. [Yayın günlüğü](docs/ders/YAYIN-DURUMU.md) · [Bu derlemenin kaynak kodu](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809)
+**App Store’a gönderilen iOS sürümü:** **1.0 (3)** · iOS/iPadOS 17+ · Türkçe · Ücretsiz, reklamsız, hesap gerektirmez. **10 Aralık 2026’da son doğrulanan durum:** Apple incelemesi bekleniyor; onay sonrası elle yayın seçili. Mağaza yayını doğrulanmadı. [Yayın günlüğü](docs/ders/YAYIN-DURUMU.md) · [Tek günlük DOCX ve klavye değişiklikleri (PR #6)](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/pull/6)
 
 ## Bu sürümde neler var?
 
@@ -12,7 +12,7 @@ Staj günlerini tek yerde takip edin. Kısa notlarınızı, açıklamalı fotoğ
 - **Açıklamalı fotoğraflar:** Albümden fotoğraf seçin veya kamerayla çekin; her fotoğrafa ayrı açıklama ekleyin.
 - **Sesli not ve Türkçe döküm:** Ses kaydedip dinleyin. Cihazınız Türkçe çevrim dışı konuşma tanımayı destekliyorsa kayıtlı sesli notu yazıya çevirip düzenleyin. Bu destek yoksa kaydı dinleyebilir ve metni elle yazabilirsiniz; uygulama sesi çevrim içi bir tanıma hizmetine göndermez.
 - **Düzenlenebilir günlük taslağı:** Kısa notlarınızı ve ses dökümünü önizleyip kontrol edin. Değişiklikler yalnızca siz onayladığınızda günlüğe uygulanır.
-- **Word’e aktarım:** **Word belgesi oluştur** ile bir stajın tamamına ait düzenlenebilir DOCX hazırlayın. Belgede bir kapak ve tarih sırasına göre yeni sayfada başlayan günlükler bulunur. Kaydedilen metin, fotoğraflar ve açıklamalar aktarılır; ham ses dosyaları eklenmez. Belge, okulunuzun zorunlu şablonunun yerine geçmez.
+- **Word’e aktarım:** **Word’e aktar** ile bir kaydedilmiş günü veya tüm stajı düzenlenebilir DOCX’e dönüştürün. Tek günlük belgede diğer günler yer almaz; toplu belgenin kapağı ve her günlük için yeni sayfa korunur. Kaydedilen metin, fotoğraflar ve açıklamalar aktarılır; ham ses dosyaları eklenmez. Belge, okulunuzun zorunlu şablonunun yerine geçmez.
 
 Staj kayıtları cihazda işlenir ve saklanır. Oluşturduğunuz Word dosyasını kaydetmek veya paylaşmak istediğiniz yeri siz seçersiniz.
 
@@ -29,9 +29,10 @@ Staj kayıtları cihazda işlenir ve saklanır. Oluşturduğunuz Word dosyasın�
 Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğrencinin son söz sahibi olduğu düzenlenebilir bir Word raporuna dönüştürmek için geliştirildi. Bu çalışma problem tanımını, çevrimdışı veri modelini, günlük taslağı ile DOCX çıktısını ve iOS sürümünün GitHub Actions’tan App Store Connect’e uzanan yolunu belgeliyor. İlk başvurunun ardından Apple’ın istediği fiziksel cihaz kanıtı, Windows’tan kurulum ve ikinci başvuru ayrıca vaka incelemesi olarak anlatıldı.
 
 - [Ayrıntılı proje raporu (PDF)](docs/ders/Staj-Defterim-Proje-Raporu.pdf) · [GitHub’da okunabilir metin](docs/ders/Staj-Defterim-Proje-Raporu.md)
-- [Ders sunumu (PDF)](docs/ders/Staj-Defterim-Ders-Sunumu.pdf) · [Düzenlenebilir rapor (Word)](docs/ders/Staj-Defterim-Proje-Raporu.docx)
+- [Güncel ders sunumu (46 slayt, PDF)](docs/ders/Staj-Defterim-Ders-Sunumu.pdf) · [Etkileşimli sunum (HTML, indirip tarayıcıda açın)](docs/ders/Staj-Defterim-Etkilesimli-Sunum.html) · [Konuşmacı notları](docs/ders/SUNUM-NOTLARI.md) · [Düzenlenebilir sunum kaynağı](docs/ders/Staj-Defterim-Sunum-Kaynagi.zip)
+- [Düzenlenebilir proje raporu (Word)](docs/ders/Staj-Defterim-Proje-Raporu.docx)
 - [Fikirden yeniden incelemeye: geliştirme ve yayın vaka incelemesi](docs/ders/PROJE-SURECI.md)
-- **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** İlk gönderimde Apple 2.1 kapsamında fiziksel video ve ek bilgi istedi. Yanıt ve video eklendi; 7 Aralık 2026’da aynı sürüm yeniden incelemeye gönderildi. Son doğrulanan durum **Waiting for Review**. Mağazada yayımlandığı doğrulanmadı.
+- **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** Derleme 1, Apple’ın 2.1 isteğine fiziksel iPhone kaydı ve yedi maddelik yanıtla yeniden gönderildi. Sonrasında Derleme 3, tek günlük Word ve klavye düzeltmeleriyle 1’in yerini aldı. Son durum **1.0 (3) · Waiting for Review**. Derleme 2 incelemeye gönderilmedi.
 
 ## Geliştirme kaynakları
 

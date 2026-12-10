@@ -1,6 +1,6 @@
 # Staj Defterim 1.0 · Yayın günlüğü
 
-Bu sayfa ilk iOS sürümünün doğrulanmış yayın adımlarını kaydeder. Ders raporu ve sunum, sürecin **7 Aralık 2026** tarihli görünümünü belgeler. iOS 1.0 (1) özellikleri [depo ana sayfasında](../../README.md), diğer kaynak dalları [geliştirme belgesinde](../GELISTIRME-DALLARI.md) gösterilir.
+Bu sayfa ilk iOS sürümünün doğrulanmış yayın adımlarını kaydeder. Ders raporunun tarihsel kesiti 7 Aralık 2026’dır; güncel ders sunumu ile bu günlük 10 Aralık 2026’ya kadar olan aşamaları kapsar. iOS 1.0 (3) durumu ve önceki derlemenin özellikleri [depo ana sayfasında](../../README.md), diğer kaynak dalları [geliştirme belgesinde](../GELISTIRME-DALLARI.md) gösterilir.
 
 | Aşama | Doğrulanan durum |
 | --- | --- |
@@ -12,9 +12,13 @@ Bu sayfa ilk iOS sürümünün doğrulanmış yayın adımlarını kaydeder. Der
 | İlk değerlendirme | **7 Aralık 2026:** İlk incelemede Apple, **2.1 – Information Needed** kapsamında gerçek iPhone ekran kaydı ve ek açıklama istedi. İlk gönderim onaylanmadı. |
 | Fiziksel aygıt oturumu | iPhone 16, USB üzerinden Windows’tan aygıta özel geliştirme imzasıyla kuruldu. Geliştirici Modu onaylandı. Açılış, günlük, kamera, Türkçe ses dökümü ve Word belgesi üretimi gerçek aygıtta gösterildi. |
 | 2.1 yanıtı ve yeniden gönderim | **7 Aralık 2026, yaklaşık 23:28 TSİ:** Fiziksel video ve yedi maddelik yanıt inceleme mesajına ve App Review Information alanına eklendi. Aynı 1.0 (1) yeniden gönderildi; **Waiting for Review** doğrulandı. |
+| Derleme 2 adayı | [PR #6](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/pull/6): tek günlük DOCX doğrulandı; kısa staj formundaki klavye hareketi kabul testini geçmedi. Bu derleme Apple incelemesine gönderilmedi. |
+| Derleme 3 düzeltmesi | Günlük veya tüm staj için DOCX seçeneği; doğal iOS kaydırma hareketiyle tutamaçsız klavye kapatma. [iOS kontrolleri](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/48418018320) geçti; yeni hareket ve tek günlük Word akışı fiziksel 2.1 videosunda yer almaz. |
+| Derleme 3 başvurusu | **10 Aralık 2026, yaklaşık 01.57 TSİ:** Yeni paket hazır olduğunda eski 1.0 (1) başvurusu çekildi ve iOS 1.0 (3) incelemeye gönderildi. **Waiting for Review** doğrulandı; onay sonrası elle yayın seçili. |
+| Dağıtım bölgeleri | Çin ana karası hariç **174** ülke veya bölge seçildi. AB için ticari olmayan geliştirici beyanı kaydedildi; Almanya ve Fransa dağıtım tablosunda **Available** göründü. Bölge ayarı indirme doğrulaması değildir. |
 | Mağazada yayımlanma | Henüz doğrulanmadı; başvurunun gönderilmesi mağazada erişilebilir olduğu anlamına gelmez. |
 
-**Son doğrulanan App Store Connect durumu:** 7 Aralık 2026’da yeniden gönderim sonrası **Waiting for Review**. Daha yeni inceleme kararı veya herkese açık yayın bu kayıtla doğrulanmış değildir. Ayrıntılı yöntem ve kurulum deneyimi [vaka incelemesinde](PROJE-SURECI.md).
+**Son doğrulanan App Store Connect durumu:** 10 Aralık 2026’da **iOS 1.0 (3) · Waiting for Review · elle yayın**. Daha yeni inceleme kararı veya herkese açık yayın bu kayıtla doğrulanmış değildir. Ayrıntılı yöntem ve kurulum deneyimi [vaka incelemesinde](PROJE-SURECI.md).
 
 **Doğrulama sınırı:** Otomatik testler, simülatörler ve Word çıktısı tüm aygıt veya izin kombinasyonlarını kapsamaz. Fiziksel kaydın gösterdiği işlevler tabloda sınırlandırılmıştır. Google Play yayını bu teslimin dışında tutuldu.
 
