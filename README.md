@@ -2,9 +2,9 @@
 
 **Günlük not ve Word raporu · iPhone ve iPad**
 
-Staj günlerini tek yerde takip edin. Kısa notlarınızı, açıklamalı fotoğraflarınızı ve ses kayıtlarınızı ekleyin; stajın tamamını tarih sıralı, düzenlenebilir bir Word belgesine dönüştürün.
+Staj günlerini tek yerde takip edin. Kısa notlarınızı, açıklamalı fotoğraflarınızı ve ses kayıtlarınızı ekleyin; tek bir günü ya da stajın tamamını düzenlenebilir bir Word belgesine dönüştürün.
 
-**App Store’a gönderilen iOS sürümü:** **1.0 (3)** · iOS/iPadOS 17+ · Türkçe · Ücretsiz, reklamsız, hesap gerektirmez. **10 Aralık 2026’da son doğrulanan durum:** Apple incelemesi bekleniyor; onay sonrası elle yayın seçili. Mağaza yayını doğrulanmadı. [Yayın günlüğü](docs/ders/YAYIN-DURUMU.md) · [Tek günlük DOCX ve klavye değişiklikleri (PR #6)](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/pull/6)
+**App Store’daki iOS sürümü:** **1.0 (3)** · iOS/iPadOS 17+ · Türkçe · Ücretsiz, reklamsız, hesap gerektirmez. **10 Aralık 2026’da son doğrulanan durum:** Apple onayladı; panelde **Ready for Distribution** ve Derleme 3 doğrulandı. [Türkiye App Store’da indir](https://apps.apple.com/tr/app/staj-defterim/id6843823793). [Yayın günlüğü](docs/ders/YAYIN-DURUMU.md) · [Tek günlük DOCX ve klavye değişiklikleri (PR #6)](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/pull/6)
 
 ## Bu sürümde neler var?
 
@@ -18,7 +18,7 @@ Staj kayıtları cihazda işlenir ve saklanır. Oluşturduğunuz Word dosyasın�
 
 ## Sürüm ekranları ve örnek çıktı
 
-[iPhone ve iPad ekran görüntüleri](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/47722447698#artifacts), incelemeye gönderilen iOS 1.0 (1) kaynak revizyonundan GitHub Actions ile üretildi. Bunlar sentetik verili simülatör çekimleridir. GitHub arşivlerinin erişimi süreyle sınırlıdır; App Store Connect’e yüklenen görsellerle birebir aynı oldukları ayrıca doğrulanmadı.
+[iPhone ve iPad ekran görüntüleri](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/47722447698#artifacts), tarihsel 1.0 (1) kaynak revizyonundan GitHub Actions ile üretildi; 1.0 (3) yeni arayüz akışlarının görüntüsü değildir. Bunlar sentetik verili simülatör çekimleridir. GitHub arşivlerinin erişimi süreyle sınırlıdır; App Store Connect’e yüklenen görsellerle birebir aynı oldukları ayrıca doğrulanmadı.
 
 <img src="docs/media/docx-preview.png" alt="Word'de açılan örnek DOCX'in tarihli günlük sayfası, çalışma alanları ve açıklamalı görseli" width="500">
 
@@ -32,15 +32,15 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 - [Güncel ders sunumu (46 slayt, PDF)](docs/ders/Staj-Defterim-Ders-Sunumu.pdf) · [Etkileşimli sunum (HTML, indirip tarayıcıda açın)](docs/ders/Staj-Defterim-Etkilesimli-Sunum.html) · [Konuşmacı notları](docs/ders/SUNUM-NOTLARI.md) · [Düzenlenebilir sunum kaynağı](docs/ders/Staj-Defterim-Sunum-Kaynagi.zip)
 - [Düzenlenebilir proje raporu (Word)](docs/ders/Staj-Defterim-Proje-Raporu.docx)
 - [Fikirden yeniden incelemeye: geliştirme ve yayın vaka incelemesi](docs/ders/PROJE-SURECI.md)
-- **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** Derleme 1, Apple’ın 2.1 isteğine fiziksel iPhone kaydı ve yedi maddelik yanıtla yeniden gönderildi. Sonrasında Derleme 3, tek günlük Word ve klavye düzeltmeleriyle 1’in yerini aldı. Son durum **1.0 (3) · Waiting for Review**. Derleme 2 incelemeye gönderilmedi.
+- **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** Derleme 1, Apple’ın 2.1 isteğine fiziksel iPhone kaydı ve yedi maddelik yanıtla yeniden gönderildi. Sonrasında Derleme 3, tek günlük Word ve klavye düzeltmeleriyle 1’in yerini aldı. Son durum **1.0 (3) · Ready for Distribution**, Türkiye App Store’da yayımlandı. Derleme 2 incelemeye gönderilmedi.
 
 ## Geliştirme kaynakları
 
-[Kaynak dalları, Android ve planlanan güncellemeler](docs/GELISTIRME-DALLARI.md) ayrı belgelenir; bunlar App Store iOS 1.0 (1) özellik listesi değildir.
+[Kaynak dalları, Android ve planlanan güncellemeler](docs/GELISTIRME-DALLARI.md) ayrı belgelenir; Android ve sonraki sürüm planları App Store iOS 1.0 (3) kapsamına dahil değildir.
 
 ## Mimari
 
-- **iOS uygulaması.** SwiftUI staj ve günlük ekranlarını, UIKit ve AVFoundation kamera akışını, PhotosPicker ise seçilen fotoğrafların içe aktarımını yönetir. Belge, iOS paylaşım ekranından kullanıcının seçtiği konuma veya uygulamaya gönderilir. [1.0 (1) uygulama kaynakları](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/62f198ba89361599acd4242709a474398238d809/Sources/StajDefteriApp)
+- **iOS uygulaması.** SwiftUI staj ve günlük ekranlarını, UIKit ve AVFoundation kamera akışını, PhotosPicker ise seçilen fotoğrafların içe aktarımını yönetir. Belge, iOS paylaşım ekranından kullanıcının seçtiği konuma veya uygulamaya gönderilir. [1.0 (3) kaynak adayı](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/b28de7c1851e17b5540a91008943b52f0b310671/Sources/StajDefteriApp)
 - **Yerel veri bütünlüğü.** Foundation tabanlı Swift paketindeki `JournalStore` actor'ı okuma ve yazmaları sıraya alır. Uygulamanın özel alanında sürümlü bir JSON dosyası ve ayrı JPEG dosyaları saklanır. Yeni fotoğraflar yazıldıktan sonra JSON atomik olarak değiştirilir. Başarısız yazımda önceki kayıt korunur, kullanım dışı kalan fotoğraflar başarılı işlemden sonra temizlenir. Günlük tarihleri saat dilimi değişse de aynı takvim gününü temsil eder. [Veri katmanı](Sources/StajDefteriCore/JournalStore.swift) · [Veri modelleri](Sources/StajDefteriCore/Models.swift)
 - **DOCX üretimi.** Dışa aktarım, güncel kayıtlar ve onlara bağlı fotoğrafların birlikte okunmasıyla başlar. Üretici, öğrencinin metnini düzenlenebilir WordprocessingML paragraflarına yerleştirir, JPEG dosyalarını pakete gömer ve her günlük başlığına sayfa başlangıcı kuralı uygular. DOCX yerel olarak oluşturulur ve üçüncü taraf kütüphane gerektirmez. [DOCX üreticisi](Sources/StajDefteriCore/DOCXExporter.swift)
 
@@ -52,20 +52,21 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 | Microsoft Word | Swift'in ürettiği örnek DOCX Windows'ta Word ile açıldı. Kapak ve iki günlük üç sayfada görüntülendi. Gömülü fotoğraflar ve açıklamalar incelendi. Günlük metni düzenlendi ve yeniden açıldığında değişikliğin korunduğu doğrulandı. |
 | iOS arşiv derlemesi | Xcode ile imzasız iOS Release arşivi oluşturuldu. Arşivdeki uygulama bilgileri ve varlık kataloğu kontrol edildi. |
 | Fiziksel iPhone 16, iOS 1.0 (1) kaynak adayı | Uygulama açılışı, tarihli günlük, kamera, Türkçe ses notu dökümü, taslak ve Word belgesi üretimi gerçek aygıtta gösterildi. Tüm cihazlar ve izin kombinasyonları doğrulanmış değildir. |
-| iPhone simülatörü | iPhone 17 simülatöründe Debug derlemesi kuruldu, başlatıldı ve açılışın ardından çalıştığı doğrulandı. Genişletilmiş cihaz kontrol listesi aşağıdadır. |
+| Güncel iPhone simülatör ve DOCX doğrulaması | Tek günlük Word kapsamı ve etkileşimli klavye kapatması güncel adayda ayrı kontrol edildi. [iOS CI](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/48418018320) · [PR #6](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/pull/6) |
+| İlk adayın iPhone simülatörü | iPhone 17 simülatöründe Debug derlemesi kuruldu, başlatıldı ve açılışın ardından çalıştığı doğrulandı. Genişletilmiş cihaz kontrol listesi aşağıdadır. |
 
 [Swift testleri](Tests/StajDefteriCoreTests) · [iOS CI sonuçları](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/workflows/ios.yml)
 
 ## Yerelde çalıştırma
 
-Aşağıdaki komutlar iOS 1.0 (1) kaynak adayını açar. Android için [geliştirme belgelerine](docs/GELISTIRME-DALLARI.md) bakın.
+Aşağıdaki komutlar iOS 1.0 (3) için kullanılan kaynak adayını açar. İlk fiziksel inceleme örneğini yeniden kurmak için önceki `62f198b` revizyonu ayrı tutulur. Android için [geliştirme belgelerine](docs/GELISTIRME-DALLARI.md) bakın.
 
-iOS uygulamasını çalıştırmak için macOS üzerinde Xcode 15 veya üzeri gerekir.
+iOS uygulamasını doğruladığımız CI ortamı Xcode 26+ kullandı. Uygulamanın iOS/iPadOS 17+ çalışma hedefi, derleme aracından ayrı bir koşuldur.
 
 ```sh
 git clone https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama.git
 cd Staj-Defterim-Mobil-Uygulama
-git switch --detach 62f198ba89361599acd4242709a474398238d809
+git switch --detach b28de7c1851e17b5540a91008943b52f0b310671
 open StajDefteri.xcodeproj
 ```
 
@@ -88,4 +89,4 @@ swift test
 
 ## English summary
 
-Staj Defterim 1.0 (1) is the Turkish-language iOS/iPadOS 17+ build submitted for App Review. It is an offline internship journal with captioned photos, local voice notes, on-device Turkish transcription on compatible devices, and editable Word export for the entire internship. Public App Store availability has not been verified.
+Staj Defterim 1.0 (3), for iOS/iPadOS 17+, was approved on 10 December 2026 and is available on the Turkish App Store. The app is an offline Turkish internship journal with captioned photos, local voice notes, on-device Turkish transcription on compatible devices, and editable Word export for a saved day or an entire internship. App Store Connect lists build 3 as Ready for Distribution.

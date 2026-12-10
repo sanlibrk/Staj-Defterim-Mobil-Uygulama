@@ -34,21 +34,21 @@
 - Kayıtta iPhone Denetim Merkezi’nden kayıt açıldı, uygulama çalıştırıldı, örnek staj ve günlük oluşturuldu. Yazı, cihaz üstündeki Türkçe ses dökümü, kamera fotoğrafı, taslak ve Word üretimi gösterildi. Bu bir tam cihaz matrisi testi değildir.
 - İlk kayıt özel bilgileri de gösterdiği için Apple’a gitmedi. İkinci kayıttan paylaşım önerileri görünmeden biten 2 dakika 21 saniyelik inceleme kopyası üretildi. Özgün dosyalar kısıtlı kaldı. Sınıfta sentetik Word örneğini kullanın; özel video veya bildirim görüntüsü göstermeyin.
 - App Review yazışmasında yedi maddelik İngilizce yanıt ve MP4 göründü. Aynısı sürümün inceleme notuna ve ekine kaydedildi. Update Review, Ready for Review ve Resubmit to App Review sırasından sonra Waiting for Review doğrulandı.
-- Yeniden gönderim sonucunu “Apple başvuruyu aldı” diye ifade edin. Bu sürümün onaylandığı, yayımlandığı veya App Store’dan indirilebilir olduğu sonucunu çıkarmayın.
+- Yeniden gönderim sonucunu “Apple başvuruyu aldı” diye ifade edin. 7 Aralık’taki 1 numaralı paket için bu gözlem tek başına onay veya yayın kanıtı değildi.
 
 ## 37–43: Yeni özellikler, Derleme 3 ve dağıtım
 - **Slayt 37:** Derleme 1, 2 ve 3 ayrı paketlerdir. Aynı pazarlama sürümü (1.0) altında önce 2.1 kanıtıyla 1 yeniden sunuldu, daha sonra yeni UX düzeltmeleriyle 3 onun yerini aldı. Derleme 2; kabul edilmemiş bir geliştirme adayıdır, Apple incelemesindeki paket değildir.
 - **Slayt 38:** Demo için sentetik iki gün düşünün: ilk gün gözlem, ikinci gün kamera fotoğrafı ve açıklama. Birinci günün tek günlük dosyası ikinci günden hiçbir ek içermemeli. Tüm staj seçildiğinde kapak ve iki tarihli günlük korunur. Word’de yapılan düzeltme uygulama kayıtlarını değiştirmez.
 - **Slayt 39:** Önce simülatördeki kısa form sorununu anlatın, sonra tasarım kararını söyleyin: yeni kapatma düğmesi/tutamaç veya boşluk eklemek yerine doğal iOS hareketi. Belge çıktısı geçse de bu test başarısız olabildiği için iki kontrol ayrıydı.
 - **Slayt 40:** [PR #6](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/pull/6), kaynak değişikliği ve kabul senaryolarını; [başarılı iOS kontrol çalıştırması](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/48418018320), düzeltilen adayın kontrollerini gösterir. PR açıklaması başlangıçtaki geliştirme kapsamını anlatır; daha sonra gerçekten yapılan mağaza işlemi için yayın günlüğüne bakılır. Fiziksel 2.1 videosu, yeni özelliklerin gerçek telefon kanıtı değildir.
-- **Slayt 41:** Tek cümle: “Eski başvuru yeni imzalı sürüm hazır olana kadar korundu; Derleme 3 seçilebilir olduğunda eski başvuru çekildi ve yalnız 3 yeniden gönderildi.” Son doğrulanan aşama 10 Aralık 2026’da **Waiting for Review**; Staj Defterim’de onaydan sonra elle yayın seçili.
+- **Slayt 41:** Tek cümle: “Eski başvuru yeni imzalı sürüm hazır olana kadar korundu; Derleme 3 seçilebilir olduğunda eski başvuru çekildi ve yalnız 3 yeniden gönderildi.” 10 Aralık 17.09 TSİ’de Apple onay bildirdi; 17.18 TSİ’de mağaza karşılama mesajı geldi. Panelde 1.0 (3) ve Ready for Distribution, Türkiye mağazasında açık ürün sayfası doğrulandı.
 - **Slayt 42:** Bir bölgede **Available** görmenin ürünün yeni sürümünü orada indirmeye başlandığı anlamına gelmediğini vurgulayın. Çin ana karası hariç 174 bölge seçildi; Almanya ve Fransa dağıtım tablosunda açık göründü. Ticari olmayan geliştirici beyanında kişisel bilgi veya belge göstermeyin.
-- **Slayt 43:** Hocanın “yayında mı?” sorusunu net yanıtlayın: “Hayır, yayımlandığı doğrulanmadı; derleme Apple’da inceleme sırasında. Onay gelse bile manuel yayın adımı gerekiyor.” Android ayrı prototiptir ve Play’de yayınlanmadı.
+- **Slayt 43:** Hocanın “yayında mı?” sorusunu net yanıtlayın: “Evet, Türkiye App Store’da. App Store Connect 1.0 sürümü için 3 numaralı paketi ve dağıtıma hazır durumunu gösteriyor.” Android ayrı prototiptir ve Play’de yayınlanmadı.
 
 ## 44–46: Sonuç ve kaynaklar
 - Sonuçta üç sınırı vurgulayın: öğrencinin verisi cihazda kalır, teslim belgesi düzenlenebilir, mağaza durumu somut panel adlarıyla raporlanır.
 - Soru gelirse dört ayrımı örnekleyin: simülatör / fiziksel cihaz; dağıtım / geliştirme imzası; dosya yükleme / inceleme başvurusu; onay / yayın.
-- Doğrulama kesimi: 10 Aralık 2026, 1.0 (3) gönderimi sonrası Waiting for Review. Daha sonraki bir sunumda güncel durumu ayrıca kontrol edin.
+- Doğrulama kesimi: 10 Aralık 2026, 1.0 (3) Ready for Distribution ve halka açık Türkiye App Store sayfası. Daha sonraki bir sunumda güncel durumu ayrıca kontrol edin.
 
 ## Kaynaklar
 - [Staj Defterim yayın günlüğü](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/blob/main/docs/ders/YAYIN-DURUMU.md)

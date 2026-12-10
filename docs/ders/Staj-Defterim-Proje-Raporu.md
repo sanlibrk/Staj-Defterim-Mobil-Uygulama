@@ -3,19 +3,19 @@
 
 **Mobil Uygulama Geliştirme · Proje Raporu**  
 **Hazırlayan:** Burak Şanlı  
-**Durum kesiti:** 7 Aralık 2026 · iOS/iPadOS 1.0 (1)
+**Durum kesiti:** 10 Aralık 2026 · iOS/iPadOS 1.0 (3)
 
 ### Öz
 
-Staj öğrencileri gün içinde kısa notlar ve fotoğraflar toplar; teslim sırasında bu malzemeyi tekrar düzenlemesi, doğru günlerle eşleştirmesi ve düzenlenebilir bir belge hazırlaması gerekir. Staj Defterim, bu iki işi aynı akışta birleştiren çevrimdışı bir mobil uygulamadır. Öğrenci stajını tanımlar, tarihli kayıt oluşturur, metin ve açıklamalı fotoğraf ekler, isterse ses kaydeder ve desteklenen cihazlarda Türkçe döküm alır. Kullanıcı taslağı denetler ve seçilen stajın günlüklerini Word belgesine aktarır.
+Staj öğrencileri gün içinde kısa notlar ve fotoğraflar toplar; teslim sırasında bu malzemeyi tekrar düzenlemesi, doğru günlerle eşleştirmesi ve düzenlenebilir bir belge hazırlaması gerekir. Staj Defterim, bu iki işi aynı akışta birleştiren çevrimdışı bir mobil uygulamadır. Öğrenci stajını tanımlar, tarihli kayıt oluşturur, metin ve açıklamalı fotoğraf ekler, isterse ses kaydeder ve desteklenen cihazlarda Türkçe döküm alır. Kullanıcı taslağı denetler ve kaydedilmiş tek bir günü veya tüm stajı düzenlenebilir Word belgesine aktarır.
 
-iOS istemcisi SwiftUI ile, temel veri ve belge işlevleri Foundation tabanlı Swift paketiyle geliştirildi. Kayıt ve belge davranışı otomatik testlerle, temel mobil akışlar simülatörle, bir örnek belge Microsoft Word ile değerlendirildi. Apple’ın 2.1 ek bilgi talebi sonrasında aynı sürümün temel akışı fiziksel iPhone’da gösterildi. Kamera, mikrofon ve cihaz içi tanıma tek akışta gözlendi; doğruluk ve erişilebilirlik kapsamlı biçimde ölçülmedi. 1.0 (1), fiziksel kayıt ve yazılı yanıtla 7 Aralık 2026’da yeniden gönderildi; durum **Waiting for Review**. Onay ve yayın doğrulanmadı.
+iOS istemcisi SwiftUI ile, temel veri ve belge işlevleri Foundation tabanlı Swift paketiyle geliştirildi. Kayıt ve belge davranışı otomatik testlerle, temel mobil akışlar simülatörle, bir örnek belge Microsoft Word ile değerlendirildi. Apple’ın 2.1 ek bilgi talebi sonrasında aynı sürümün temel akışı fiziksel iPhone’da gösterildi. Kamera, mikrofon ve cihaz içi tanıma tek akışta gözlendi; doğruluk ve erişilebilirlik kapsamlı biçimde ölçülmedi. 1.0 (1), fiziksel kayıt ve yazılı yanıtla 7 Aralık 2026’da yeniden gönderildi. Sonrasında tek günlük Word dışa aktarımı ve doğal iOS klavye hareketi eklendi. Düzeltilen 1.0 (3), 10 Aralık’ta öncekinin yerine incelemeye gönderildi. Apple 10 Aralık’ta Derleme 3’ü onayladı. Panelde **Ready for Distribution**, [Türkiye App Store’da](https://apps.apple.com/tr/app/staj-defterim/id6843823793) ürünün halka açık sayfası doğrulandı.
 
 **Anahtar sözcükler:** SwiftUI, çevrimdışı saklama, konuşma dökümü, DOCX, App Store Connect.
 
 ### Okuma haritası
 
-1. Problem ve proje hedefi · 2. Gereksinimler ve örnek akış · 3. Mimari ve veri modeli · 4. Ses, fotoğraf, taslak ve mahremiyet · 5. Word üretimi · 6. Doğrulama · 7. App Store hazırlığı ve imzalama · 8. İnceleme başvurusu ve durum · 9. Sonuç ve kaynaklar. Süreç incelemesi: 10. İlk fikirden başvuruya · 11. Apple 2.1 · 12. Fiziksel iPhone kurulumu · 13. Kayıt ve yeniden gönderim.
+1. Problem ve proje hedefi · 2. Gereksinimler ve örnek akış · 3. Mimari ve veri modeli · 4. Ses, fotoğraf, taslak ve mahremiyet · 5. Word üretimi · 6. Doğrulama · 7. App Store hazırlığı ve imzalama · 8. İnceleme başvurusu ve durum · 9. Sonuç ve kaynaklar. Süreç incelemesi: 10. İlk fikirden başvuruya · 11. Apple 2.1 · 12. Fiziksel iPhone kurulumu · 13. Kayıt ve yeniden gönderim · 14. Yeni özellikler, Derleme 3 ve bölge ayarları.
 
 ## 1. Problem ve proje hedefi
 
@@ -43,7 +43,7 @@ Uygulama bir okulun teslim sisteminin yerini tutmaz ve okulun şablonuna otomati
 - **G2 · Günlük:** Takvim günü seçme; “Ne yaptım”, “Nasıl yaptım”, “Sonuç” ve “Öğrendiklerim” alanlarını kaydetme.
 - **G3 · Fotoğraf:** Sistem seçicisinden veya izin verilmiş kameradan görsel alma, açıklama ekleme ve doğru günle ilişkilendirme.
 - **G4 · Ses ve taslak:** Yerel kayıt; izin ve cihaz desteği olduğunda Türkçe döküm. Öğrenci taslağı denetleyebilir, düzeltebilir veya uygulamayabilir.
-- **G5 · Belge:** Stajın güncel metni ve açıklamalı fotoğraflarından kapaklı ve düzenlenebilir DOCX üretimi. Ham ses belgeye gömülmez.
+- **G5 · Belge:** Seçilen tek günün ya da tüm stajın metni ve açıklamalı fotoğraflarından düzenlenebilir DOCX üretimi. Kapaklı toplu belge korunur. Ham ses belgeye gömülmez.
 
 ### 2.2 Nitelik gereksinimleri
 
@@ -51,7 +51,7 @@ Uygulama bir okulun teslim sisteminin yerini tutmaz ve okulun şablonuna otomati
 
 ### 2.3 Sentetik kullanım senaryosu
 
-Öğrenci “Örnek Atölye Stajı” açar ve bir takvim günü seçer. “Test verisiyle liste ekranını kontrol ettim” ifadesini iş bölümüne, izlediği adımları yöntem bölümüne, gerçek gözlemini sonuç bölümüne yazar. Fotoğrafa hangi testi gösterdiğini açıklayan bir başlık ekler. Dilerse ses kaydını döktürür; terimleri denetler ve düzenlenebilir taslağı uygular. Son olarak **Word belgesi oluştur** işlemini seçer ve belgeyi sistem paylaşım arayüzünden istediği hedefe kaydeder.
+Öğrenci “Örnek Atölye Stajı” açar ve bir takvim günü seçer. “Test verisiyle liste ekranını kontrol ettim” ifadesini iş bölümüne, izlediği adımları yöntem bölümüne, gerçek gözlemini sonuç bölümüne yazar. Fotoğrafa hangi testi gösterdiğini açıklayan bir başlık ekler. Dilerse ses kaydını döktürür; terimleri denetler ve düzenlenebilir taslağı uygular. Son olarak **Word’e aktar** bölümünde tek günü veya tüm stajı seçer ve belgeyi sistem paylaşım arayüzünden istediği hedefe kaydeder.
 
 ### 2.4 İstisnalar
 
@@ -159,9 +159,9 @@ Apple dağıtım sertifikası geliştirici kimliğini, App Store profili ise ilg
 4. **Add for Review** sürümü inceleme taslağına ekledi. **Submit for Review** başvuruyu Apple’a gönderdi.
 5. Panelde **1 Item Submitted** ve sürüm durumunda **Waiting for Review** birlikte gözlendi. Bu aşama “In Review”, “Approved” veya “Published” değildir.
 
-### 8.2 Kesit · 7 Aralık 2026
+### 8.2 Güncel kesit · 10 Aralık 2026
 
-**Doğrulandı:** İlk incelemede Apple 2.1 kapsamında ek bilgi ve fiziksel cihaz videosu istedi. Aynı 1.0 (1), gerçek iPhone kaydı ve yedi maddelik yanıtla 7 Aralık 2026’da ikinci kez gönderildi; **Waiting for Review** gözlendi. **Bekleniyor:** Yeni inceleme kararı. **Doğrulanmadı:** Onay, mağaza görünürlüğü ve indirme. Bu olay dizisi ve dayanakları bölüm 10–13’te ayrıntılandırılmıştır [9–12].
+**Doğrulandı:** 7 Aralık’ta Apple, ilk başvurudan sonra 2.1 kapsamında ek bilgi ve fiziksel iPhone videosu istedi; aynı Derleme 1 yeniden gönderildi. 10 Aralık 2026’da Derleme 3, tek günlük DOCX ve klavye davranışı değişiklikleriyle onun yerini aldı. İlk yeni durum **Waiting for Review** idi. Aynı gün 17.09 TSİ’de onay bildirimi, 17.18 TSİ’de mağaza karşılama e-postası geldi. Son panel durumu **Ready for Distribution**, listelenen paket **3** ve [Türkiye mağaza kaydı](https://apps.apple.com/tr/app/staj-defterim/id6843823793) halka açık. Bu anlar kesin yayına çıkış saati veya tüm ülkelerde kurulum kanıtı değildir. Bölüm 10–13 ilk vaka incelemesini, bölüm 14 son değişiklikleri anlatır.
 
 ### 8.3 SDK uyarısının anlamı
 
@@ -276,4 +276,36 @@ Yüklemeden önce dosyanın açılabildiği, başlatma ve farklı işlem basamak
 
 ### 13.4 Sonuçların yorumlanması
 
-Gerçek iPhone’da tek bir akışın çalıştığı gözlendi; bu, bütün iPhone ve iPad modelleri, gürültü koşulları, izin kombinasyonları ve erişilebilirlik seçenekleri için kapsamlı test değildir. Aynı derleme yeniden inceleme kuyruğuna alındı; mağazada yayımlanmadı ve Apple onayı bu kesitte doğrulanmadı. Operasyonel sonuç açıktır: test daveti, uygulama kurulumu, fiziksel kullanım kanıtı, inceleme yanıtı, yeniden gönderim ve yayın farklı durumlardır. Her biri kendi gözlemiyle doğrulanmalıdır.
+Gerçek iPhone’da tek bir akışın çalıştığı gözlendi; bu, bütün iPhone ve iPad modelleri, gürültü koşulları, izin kombinasyonları ve erişilebilirlik seçenekleri için kapsamlı test değildir. 7 Aralık’ta aynı Derleme 1 yeniden inceleme kuyruğuna alındı. Daha sonraki Derleme 3 başvurusu bölüm 14’te ayrı kaydedildi. Derleme 1 için bu kesitte Apple onayı veya mağaza yayını yoktu; Derleme 3’ün sonraki onayı bölüm 14’te belgelenir. Operasyonel sonuç açıktır: test daveti, uygulama kurulumu, fiziksel kullanım kanıtı, inceleme yanıtı, yeniden gönderim ve yayın farklı durumlardır. Her biri kendi gözlemiyle doğrulanmalıdır.
+
+
+## 14. Yeni özellikler, Derleme 3 ve bölge ayarları
+
+### 14.1 İkinci aday neden yapıldı?
+
+İlk sürümün temel ürün kararı değişmedi: uygulama Türkçe, ücretsiz, reklamsız ve hesapsız. Ancak öğrencinin her işlem için tüm stajı Word’e aktarması gereksizdi. Tek bir günlük üzerinde düzeltme isteyen veya o güne ait kanıtı paylaşan öğrenciye daha dar bir çıktı gerekti. Ayrıca kısa formda klavyeyi kapatmak için kaydırma hareketi beklenen biçimde çalışmıyordu. Bu iki iş farklı katmanlara aitti: belge kapsamı veri ve dışa aktarım akışına, klavye kapanışı kullanıcı arayüzüne.
+
+### 14.2 Tek günlük DOCX: kapsamı veri okumasından önce belirleme
+
+Yeni arayüzde stajın içinden **Word’e aktar** seçilir. Kullanıcı kaydedilmiş bir günü ya da tüm stajı seçer. Tek günlük seçimde belgeye yalnızca o günün kaydedilmiş metni, fotoğrafları ve açıklamaları girer; başka tarihteki ekler yüklenmez. Dosya seçilen tarihle adlandırılır. Toplu seçenek eskisi gibi kapak ve tarih sıralı günlükler üretir. Word çıktısı uygulama veritabanının üzerine yazmaz; kullanıcı DOCX kopyasını bağımsız düzenler veya paylaşır. Ham ses dosyası belgeye gömülmez.
+
+Aktarımı yalnızca arayüzde listeyi filtreleyerek yapmak yeterli değildir; kullanıcıya gösterilen kapsam ile belge üreticisinin okuduğu veri aynı olmalıdır. GitHub’daki geliştirme değişikliği tarih, içerik, medya kapsamı, eksik günlük, diğer bir güne ait eksik fotoğraf ve toplu çıktı senaryolarını ayrı ayrı ele alır. Böylece tek günlük belge, başka güne ait dosya sorunundan etkilenmemelidir. [Tek günlük Word ve klavye geliştirmesi](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/pull/6).
+
+### 14.3 İlk klavye çözümü kabul ölçütünü karşılamadı
+
+Derleme 2 adayı için tek günlük Word akışı ve belge içeriği olumlu sonuç verdi; kısa staj formundaki kaydırma hareketi ise iPhone simülatöründe beklenen klavye kapanışını doğrulamadı. Uygulamanın açılması veya Word testinin geçmesi klavye davranışını kanıtlamadığından, bu adayın başarılı sonuçları ayrı kaydedildi fakat paket Apple incelemesine gönderilmedi.
+
+Sonraki aday, staj, günlük, taslak ve konuşma metni formlarında iOS’un doğal etkileşimli klavye kapatmasını kullandı. Klavye aşağı sürükleme hareketini takip eder. Ekrana fazladan tutamaç veya kalıcı boşluk konmadı; kayıt kuralları ve metin içeriği değiştirilmedi. Bu değişiklik, yeni davranışı desteklerken formun görsel düzenini sade tutar. [Derleme 3 adayının başarılı iOS kontrolü](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/48418018320).
+
+### 14.4 Kanıt matrisi: her aşama kendi sonucunu verir
+
+- **Derleme 1 / önceden gönderilen sürüm:** 2.1 incelemesine fiziksel iPhone ekran kaydı ve yazılı açıklamayla yanıt verildi. Kayıt yalnız önceki sürümün temel işlevlerini gösterir.
+- **Derleme 2 / geliştirme adayı:** Tek günlük Word doğrulandı; kısa form klavye kontrolü yeterli değildi. Bu paket incelemeye gönderilmedi.
+- **Derleme 3 / son iOS başvurusu:** Yeni adayın simülatör ve belge kontrolleri tamamlandı. Dağıtım imzalı paket Apple’a ulaştırıldı, seçilebilir olduktan sonra eski inceleme başvurusu çekildi ve yalnız 3 numaralı paket seçilerek gönderildi.
+- **Açık doğrulama sınırı:** Yeni Word kapsamı ve klavye jesti için gerçek telefon testi raporlanmadı. Önceki fiziksel kayıt yeni özellikleri kanıtlamaz; onay veya mağaza yayını da yeni özelliklerin tarafımızdan fiziksel cihazda sınandığını göstermez.
+
+### 14.5 Sürümün inceleme ve yayın durumu
+
+10 Aralık 2026 yaklaşık 01.57 TSİ’de iOS 1.0 (3) incelemeye gönderildi ve **Waiting for Review** görüldü. İlk başvuruda elle yayın seçiliydi. Aynı gün 17.09 TSİ’de onay e-postası ve 17.18 TSİ’de mağaza karşılama e-postası kaydedildi. App Store Connect’te 1.0 sürümü **Ready for Distribution**, bağlı paket **3** olarak doğrulandı. [Türkiye App Store sayfası](https://apps.apple.com/tr/app/staj-defterim/id6843823793) halka açık bulundu. E-postaların saatleri kesin yayına çıkış saati değildir.
+
+Çin ana karası hariç 174 ülke ve bölge seçildi. AB için ticari olmayan geliştirici beyanı kaydedildi. Almanya ve Fransa dağıtım tablosunda **Available** olarak görüldü; bu bölge ayarı, 174 bölgenin her birinde indirmenin ayrı ayrı sınandığı anlamına gelmez. Flutter Android geliştirmesi bu iOS incelemesinden ayrıdır ve Google Play’e gönderilmemiştir. [Staj Defterim yayın günlüğü](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/blob/main/docs/ders/YAYIN-DURUMU.md).

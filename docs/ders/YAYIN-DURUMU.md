@@ -1,6 +1,6 @@
 # Staj Defterim 1.0 · Yayın günlüğü
 
-Bu sayfa ilk iOS sürümünün doğrulanmış yayın adımlarını kaydeder. Ders raporunun tarihsel kesiti 7 Aralık 2026’dır; güncel ders sunumu ile bu günlük 10 Aralık 2026’ya kadar olan aşamaları kapsar. iOS 1.0 (3) durumu ve önceki derlemenin özellikleri [depo ana sayfasında](../../README.md), diğer kaynak dalları [geliştirme belgesinde](../GELISTIRME-DALLARI.md) gösterilir.
+Bu sayfa ilk iOS sürümünün doğrulanmış yayın adımlarını kaydeder. Güncel ders raporu ve sunumu 10 Aralık 2026’ya kadar olan aşamaları kapsar. 7 Aralık’taki fiziksel kanıt ilk derlemeye aittir. iOS 1.0 (3) durumu ve önceki derlemenin özellikleri [depo ana sayfasında](../../README.md), diğer kaynak dalları [geliştirme belgesinde](../GELISTIRME-DALLARI.md) gösterilir.
 
 | Aşama | Doğrulanan durum |
 | --- | --- |
@@ -16,9 +16,10 @@ Bu sayfa ilk iOS sürümünün doğrulanmış yayın adımlarını kaydeder. Der
 | Derleme 3 düzeltmesi | Günlük veya tüm staj için DOCX seçeneği; doğal iOS kaydırma hareketiyle tutamaçsız klavye kapatma. [iOS kontrolleri](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/48418018320) geçti; yeni hareket ve tek günlük Word akışı fiziksel 2.1 videosunda yer almaz. |
 | Derleme 3 başvurusu | **10 Aralık 2026, yaklaşık 01.57 TSİ:** Yeni paket hazır olduğunda eski 1.0 (1) başvurusu çekildi ve iOS 1.0 (3) incelemeye gönderildi. **Waiting for Review** doğrulandı; onay sonrası elle yayın seçili. |
 | Dağıtım bölgeleri | Çin ana karası hariç **174** ülke veya bölge seçildi. AB için ticari olmayan geliştirici beyanı kaydedildi; Almanya ve Fransa dağıtım tablosunda **Available** göründü. Bölge ayarı indirme doğrulaması değildir. |
-| Mağazada yayımlanma | Henüz doğrulanmadı; başvurunun gönderilmesi mağazada erişilebilir olduğu anlamına gelmez. |
+| Apple onayı | **10 Aralık 2026 · 17.09 TSİ.** Apple incelemesi tamamlandı ve onay bildirimi geldi. **17.18 TSİ** mağaza karşılama e-postasının saatidir; kesin yayın zamanı olarak kullanılmaz. |
+| Mağazada yayımlanma | App Store Connect’te iOS **1.0 · Ready for Distribution**, listelenen paket **3**. [Türkiye App Store ürün sayfası](https://apps.apple.com/tr/app/staj-defterim/id6843823793) halka açık olarak doğrulandı. |
 
-**Son doğrulanan App Store Connect durumu:** 10 Aralık 2026’da **iOS 1.0 (3) · Waiting for Review · elle yayın**. Daha yeni inceleme kararı veya herkese açık yayın bu kayıtla doğrulanmış değildir. Ayrıntılı yöntem ve kurulum deneyimi [vaka incelemesinde](PROJE-SURECI.md).
+**Son doğrulanan durum:** 10 Aralık 2026’da **iOS 1.0 (3) · Ready for Distribution** ve halka açık Türkiye App Store sayfası. İlk başvuruda elle yayın seçeneği seçiliydi; onay saati doğrudan yayına çıkışın saati değildir. Ayrıntılı yöntem ve kurulum deneyimi [vaka incelemesinde](PROJE-SURECI.md).
 
 **Doğrulama sınırı:** Otomatik testler, simülatörler ve Word çıktısı tüm aygıt veya izin kombinasyonlarını kapsamaz. Fiziksel kaydın gösterdiği işlevler tabloda sınırlandırılmıştır. Google Play yayını bu teslimin dışında tutuldu.
 

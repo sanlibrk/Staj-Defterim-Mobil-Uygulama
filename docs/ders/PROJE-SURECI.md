@@ -1,7 +1,7 @@
 # Staj Defterim: fikirden App Store’da yeniden incelemeye
 
 **Mobil Uygulama Geliştirme dersi · Geliştirme ve yayın vaka incelemesi**  
-**Durum kesiti:** 7 Aralık 2026, Türkiye saati · **İnceleme adayı:** iOS 1.0 (1)
+**Durum kesiti:** 10 Aralık 2026, Türkiye saati · **Yayımlanan sürüm:** iOS 1.0 (3)
 
 Bu sayfa, [akademik rapor](Staj-Defterim-Proje-Raporu.pdf), [ders sunumu](Staj-Defterim-Ders-Sunumu.pdf) ve [yayın günlüğünü](YAYIN-DURUMU.md) tamamlar. Amaç yalnızca bir özellik listesi vermek değil; kararları, uygulamada görülen aksaklıkları ve her aşamada neyin hangi kanıtla doğrulandığını açıklamaktır.
 
@@ -51,6 +51,22 @@ Genelleştirilmiş tekrar adımı: MSYS2’de `pacman -S --needed mingw-w64-ucrt
 
 ## 6. Sınırlar ve alınan ders
 
-Fiziksel iPhone 16’da gözlenen akış, bütün aygıt modellerini veya izin, büyük yazı ve erişilebilirlik kombinasyonlarını kapsamaz. Bir sonraki test turunun ölçütleri ana README’de ayrı tutulur. Yüklenen ikili, inceleme başvurusu, inceleme onayı ve herkese açık yayın birbirine eşit değildir. Bu tarihte onay veya herkese açık yayın doğrulanmadı. Benzer kayıtlarda sentetik veri, kapalı bildirimler ve kayıt öncesi kişisel galerinin/önerilen kişilerin ekrana gelmeyeceği bir örnek akış planlanmalıdır.
+Fiziksel iPhone 16’da gözlenen akış, bütün aygıt modellerini veya izin, büyük yazı ve erişilebilirlik kombinasyonlarını kapsamaz. Bir sonraki test turunun ölçütleri ana README’de ayrı tutulur. Yüklenen ikili, inceleme başvurusu, inceleme onayı ve herkese açık yayın birbirine eşit değildir. 7 Aralık’taki Derleme 1 kesitinde onay veya herkese açık yayın doğrulanmamıştı; son durum aşağıdaki Derleme 3 tablosundadır. Benzer kayıtlarda sentetik veri, kapalı bildirimler ve kayıt öncesi kişisel galerinin/önerilen kişilerin ekrana gelmeyeceği bir örnek akış planlanmalıdır.
 
 Kaynaklar: [Apple – İnceleme mesajları](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/reply-to-app-review-messages/) · [Apple – Durumlar](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-submission-statuses) · [Apple – Geliştirici Modu](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) · [Apple – TestFlight](https://developer.apple.com/testflight/).
+
+
+## Derleme 1’den Derleme 3’e
+
+Derleme 1’in gerçek iPhone videosu ve yedi maddelik yanıtı, 7 Aralık’taki **2.1** isteminin karşılığıdır. Daha sonraki iş bir kod güncellemesi ve yeni ikili gönderimiydi; 2.1 kaydında Derleme 3 özellikleri gösterilmedi.
+
+| Aşama | Neyi doğruladık? | Neyi söylemiyoruz? |
+| --- | --- | --- |
+| Derleme 1 | Fiziksel açılış, örnek günlük ve Word üretimi görüntülendi. Aynı ikili 7 Aralık’ta yeniden gönderildi. | Bu video, daha sonraki UX özelliklerinin gerçek cihaz testi değildir. |
+| Derleme 2 | Tek günlük DOCX ve belge içeriği kontrol edildi. Kısa formdaki klavye davranışı başarısız oldu. | Derleme 2’ye Apple reddi gelmedi; paket incelemeye gönderilmedi. |
+| Derleme 3 | Ek tutamaç olmadan doğal iOS kaydırma etkileşimi ile tek gün/tüm staj Word kapsamı ayrıldı. Güncel simülatör ve belge kontrolleri olumlu. | Gerçek telefonda yeni değişiklikler veya bütün cihaz matrisi doğrulanmış değildir. |
+| Apple işlemi | 1.0 (3), 10 Aralık 01.57 TSİ civarı incelemeye gönderildi; 17.09 TSİ’de onay bildirimi geldi. | 17.18 TSİ karşılama e-postasının saatidir; mağazada görünürlüğün kesin başlama saati değildir. |
+| Kamuya açık yayın | Panelde **Ready for Distribution** ve Derleme 3, [Türkiye App Store sayfasında](https://apps.apple.com/tr/app/staj-defterim/id6843823793) halka açık ürün kaydı doğrulandı. | 174 bölge ayarı her bölgede kurulumu test ettiğimiz anlamına gelmez. |
+| Bölge ayarı | Çin ana karası dışındaki 174 ülkede/bölgede dağıtım seçili. AB için ticari olmayan beyan; Almanya/Fransa tablosu **Available**. | Ülke ayarı yeni paketin halka açıldığı anlamına gelmez. |
+
+Tek günlük aktarımda başka güne ait fotoğraf hiç yüklenmeden yalnızca seçili günün metni ve açıklamalı görselleri işlenir. Kapaklı toplu seçenek korunur. Ayrıntılar [PR #6](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/pull/6), [iOS kontrolü](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/48418018320), [yayın günlüğü](YAYIN-DURUMU.md) ve raporun 14. bölümünde yer alır. Android sürümü bu başvurunun parçası değildir ve Google Play’e gönderilmemiştir.
