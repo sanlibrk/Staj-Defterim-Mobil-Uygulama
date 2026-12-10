@@ -15,7 +15,7 @@ iOS istemcisi SwiftUI ile, temel veri ve belge işlevleri Foundation tabanlı Sw
 
 ### Okuma haritası
 
-1. Problem ve proje hedefi · 2. Gereksinimler ve örnek akış · 3. Mimari ve veri modeli · 4. Ses, fotoğraf, taslak ve mahremiyet · 5. Word üretimi · 6. Doğrulama · 7. App Store hazırlığı ve imzalama · 8. İnceleme başvurusu ve durum · 9. Sonuç ve kaynaklar. Süreç incelemesi: 10. İlk fikirden başvuruya · 11. Apple 2.1 · 12. Fiziksel iPhone kurulumu · 13. Kayıt ve yeniden gönderim · 14. Yeni özellikler, Derleme 3 ve bölge ayarları.
+1. Problem ve proje hedefi · 2. Gereksinimler ve örnek akış · 3. Mimari ve veri modeli · 4. Ses, fotoğraf, taslak ve mahremiyet · 5. Word üretimi · 6. Doğrulama · 7. App Store hazırlığı ve imzalama · 8. İnceleme başvurusu ve durum · 9. Sonuç ve kaynaklar. Süreç incelemesi: 10. İlk fikirden başvuruya · 11. Apple 2.1 · 12. Fiziksel iPhone kurulumu · 13. Kayıt ve yeniden gönderim · 14. Yeni özellikler, Derleme 3 ve bölge ayarları · 15. Kaynaktan mimari inceleme · 16. DOCX hattı ve sürüm kanıtı.
 
 ## 1. Problem ve proje hedefi
 
@@ -309,3 +309,42 @@ Sonraki aday, staj, günlük, taslak ve konuşma metni formlarında iOS’un do�
 10 Aralık 2026 yaklaşık 01.57 TSİ’de iOS 1.0 (3) incelemeye gönderildi ve **Waiting for Review** görüldü. İlk başvuruda elle yayın seçiliydi. Aynı gün 17.09 TSİ’de onay e-postası ve 17.18 TSİ’de mağaza karşılama e-postası kaydedildi. App Store Connect’te 1.0 sürümü **Ready for Distribution**, bağlı paket **3** olarak doğrulandı. [Türkiye App Store sayfası](https://apps.apple.com/tr/app/staj-defterim/id6843823793) halka açık bulundu. E-postaların saatleri kesin yayına çıkış saati değildir.
 
 Çin ana karası hariç 174 ülke ve bölge seçildi. AB için ticari olmayan geliştirici beyanı kaydedildi. Almanya ve Fransa dağıtım tablosunda **Available** olarak görüldü; bu bölge ayarı, 174 bölgenin her birinde indirmenin ayrı ayrı sınandığı anlamına gelmez. Flutter Android geliştirmesi bu iOS incelemesinden ayrıdır ve Google Play’e gönderilmemiştir. [Staj Defterim yayın günlüğü](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/blob/main/docs/ders/YAYIN-DURUMU.md).
+
+## 15. Kaynaktan mimari inceleme
+
+### 15.1 Ekran sınırı ve enjekte edilen davranış
+
+`JournalViews.swift` içinde yaklaşık 196–205. satırlarda `EntryEditor` bir `.sheet` içine yerleştirilir. Ekran `loadPhoto`, `loadAudio` ve `save` closure’larını alır. Üst görünüm `journal.save(entry, in: internship.id, photos: photos, audio: audio)` çağrısıyla kaydın hangi staja ait olduğunu bağlar. Editörün aktör, disk yolu veya bütün staj listesi hakkında bilgi sahibi olması gerekmez. Bu, arayüz düzeyinde davranış enjeksiyonudur; çekirdekte her bileşenin protokol üzerinden soyutlandığı anlamına gelmez.
+
+`StajDefteriApp.swift` 65–68. satırlarda `JournalModel`, asenkron depo sonucu geldiğinde `internships` listesine atama yapar. Model ana aktöre bağlıdır. Swift Foundation katmanındaki `JournalStore` ayrı bir actor’dır. Böylece UI güncellemesi işi ve kalıcı yazım işi aynı sorumluluğa sıkışmaz. Başarısız async sonuç UI listesinin yeni, var olmayan bir kayıt setine geçirilmesini engeller.
+
+### 15.2 Kimlik, gün anahtarı ve silme sırası
+
+`Models.swift` içindeki `LocalDate` bir zaman damgası değil, (yıl, ay, gün) üçlüsüdür. Karşılaştırma bu üçlünün sırasıyla yapılır. Dışa aktarımda kullanılan ISO biçimi YYYY-AA-GG’dir. Bu seçim yerel günün saat dilimi değişiminde başka bir güne kaymasını engeller; zaman damgası gerektiren olayların yerini tutmaz. Günlük UUID’si kimlik, `LocalDate` ise gün kuralıdır. `JournalStore.saveEntry`, yalnız farklı UUID’li bir günlük aynı tarihteyse eklemeyi reddeder; aynı kaydın düzenlenmesine izin verir.
+
+Medya kimliği ile dosya ilişkisini doğrulayan adımlar sıralıdır. Yeni JPEG ve ses dosyaları önce yazılır, sürümlü JSON dizini sonra atomik olarak değiştirilir, eski referanssız medya ancak başarılı yazımdan sonra temizlenir. Hata yolunda işlemde yeni oluşturulan medya kaldırılmaya çalışılır. Böylece uygulama normal hata senaryosunda mevcut geçerli kayıtları koruyabilir. Bu yaklaşımı çok dosyalı, bütün çökme senaryolarını kapsayan bir veritabanı transaction’ı olarak nitelemiyoruz. Büyük kayıt setinde her değişiklikte JSON’un yeniden yazılması maliyetli olabilir.
+
+### 15.3 Ses, taslak ve ağ sınırı
+
+`JournalAudio.swift` 181–186. satırlarda `SFSpeechURLRecognitionRequest` oluşturulur ve `requiresOnDeviceRecognition` etkinleştirilir. Kaydı saklamak ve dökümü oluşturmak ayrı işlemlerdir. Destek/izin yoksa kayıt erişilebilir, kullanıcı metni elle girer. `JournalDraft`, notu mevcut gün alanlarıyla ve varsa kullanıcıya ait dökümlerle birleştirir; doğrulanmamış olay üreten bir model çağrısı yoktur. Açıklama ve iş alanları düzenlendikten sonra öğrenci taslağı uygular.
+
+## 16. DOCX hattında veri kapsamı ve sürüm kanıtı
+
+### 16.1 Seçimi en erken katmanda uygula
+
+`StajDefteriApp.swift` 90–97. satırlarda `entryID: UUID? = nil` dışa aktarma yönteminin kapsam girişidir. `nil` toplu belgeyi, belirli UUID `.singleDay` biçimini seçer. `JournalStore.exportSnapshot`, `JournalStore.swift` 171–184. satırlarda stajın günlüklerini önce seçili UUID’ye indirger; fotoğrafları bundan sonra okur. Yanlış UUID’de `entryNotFound` fırlatılır, kapsam sessizce tüm kayıtlara genişletilmez. Başka güne ait okunamayan dosya tek gün aktarımının veri kapsamına girmez. Word üretimi bu fotoğraflı anlık görüntü alındıktan sonra ayrı görevde başlar.
+
+### 16.2 Belge biçimi ve paylaşım sözleşmesi
+
+`DOCXExporter` belge gövdesi ve düzen ilişkilerini üretir; `DOCXArchive` bunları ZIP kapsayıcısına yazar. WordprocessingML metin alanları düzenlenebilir; görseller pakete gömülen medya parçalarıdır. Tek günlük belge tarihle adlandırılır. Toplu belgede kapak ve günlükler arası sayfa başlangıcı korunur. Arayüz geçerli çıktı URL’si oluşmadan paylaşım düğmesi sunmaz; üretim başarısızsa kullanıcı hata görür ve yeniden deneyebilir. Dışa aktarılan dosyanın Word’de açılıp değiştirilmesi uygulamadaki özgün günlüğü değiştirmez.
+
+### 16.3 Kısa form hatası ve gerekçeli düzeltme
+
+`JournalEditors.swift` 595–602. satırlarda köprü, üst görünümleri dolaşıp Form’un en yakın `UIScrollView` nesnesini bulur. Etkileşimli `keyboardDismissMode`, dikey esneme `alwaysBounceVertical` ve `bounces` yapılandırılır. Uzun formda normal kaydırma zaten vardır; kısa formun da çekişi kayda alabilmesi düzeltmenin esas gerekçesidir. Kullanıcıya ayrı bir tutamaç eklenmedi. Yeni hareketin kaydırma hiyerarşisi ve işletim sisteminin davranışlarıyla ilişkili olması, simülatör ile fiziksel cihaz kanıtının aynı sayılmaması gerektiğini açıklar.
+
+### 16.4 Teknik savunma ve yayın izlenebilirliği
+
+- **Kod incelemesi**: sabit kaynak revizyonu [b28de7c](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/b28de7c1851e17b5540a91008943b52f0b310671). Hangi satırın hangi iddiayı desteklediği [ders PDF’sinde](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/blob/main/docs/ders/Staj-Defterim-Ders-Sunumu.pdf) dip bağlantılarla gösterilir.
+- **Çekirdek kontrol kapsamı**: `Tests/StajDefteriCoreTests` içinde tarih ve kayıt kimliği, diskten geri açma, yazma hatasından toparlanma, tek günlük medya kapsamı, Word belge yapısı ve ses/taslak davranışı ayrı kaynak dosyalardadır. `testSingleDayKeepsOnlySelectedSavedTextAndPhotoWithNoCover` doğru kapsamı, `testBadPhotoLeavesNoPartialOutputOrStagingFile` yarım belge kalmamasını, `testInvalidSingleDayScopeDoesNotGenerateAnExport` geçersiz kapsamın reddini sınar.
+- **Arayüz ve arşiv kanıtı**: `Tests/StajDefteriUITests/FirstReleaseUITests.swift` ve [başarılı iOS CI çalıştırması](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/48418018320). `testWordExportsThroughBothChoices` ve `testDragToDismissPreservesShortAndLongEdits` bu iki UI akışını ayrı kontrol eder. Simülatör kanıtını bütün gerçek cihazlarda geçer diye yorumlamıyoruz; fiziksel 2.1 kaydı eski paketindir.
+- **Başvuru kontrolü**: 1.0 (2) sorunlu aday incelemeye gönderilmedi; 1.0 (3) Apple onayından sonra Ready for Distribution oldu. [Türkiye App Store](https://apps.apple.com/tr/app/staj-defterim/id6843823793) erişimi, [yayın günlüğü](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/blob/main/docs/ders/YAYIN-DURUMU.md) ise aşama ve kanıtların tarihlerini gösterir.
