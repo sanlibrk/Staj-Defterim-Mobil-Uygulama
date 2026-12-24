@@ -1,7 +1,7 @@
 # Staj Defterim
 
 <p>
-  <a href="docs/ders/Staj-Defterim-Ders-Sunumu.pdf"><img src="docs/media/staj-ders-sunumu.svg" width="275" alt="Ders sunumu, 28 slaytlık PDF"></a>
+  <a href="docs/ders/Staj-Defterim-Ders-Sunumu.pdf"><img src="docs/media/staj-ders-sunumu.svg" width="275" alt="Ders sunumu, 15 slaytlık PDF"></a>
   <a href="docs/ders/Staj-Defterim-Proje-Raporu.pdf"><img src="docs/media/staj-teknik-rapor.svg" width="275" alt="Teknik proje raporu, PDF"></a>
 </p>
 
@@ -36,7 +36,7 @@ Staj kayıtları cihazda işlenir ve saklanır. Oluşturduğunuz Word dosyasın�
 Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğrencinin son söz sahibi olduğu düzenlenebilir bir Word raporuna dönüştürmek için geliştirildi. Bu çalışma problem tanımını, çevrimdışı veri modelini, günlük taslağı ile DOCX çıktısını ve iOS sürümünün GitHub Actions’tan App Store Connect’e uzanan yolunu belgeliyor. İlk başvurunun ardından Apple’ın istediği fiziksel cihaz kanıtı, Windows’tan kurulum ve ikinci başvuru ayrıca vaka incelemesi olarak anlatıldı.
 
 - [Ayrıntılı proje raporu (PDF)](docs/ders/Staj-Defterim-Proje-Raporu.pdf) · [GitHub’da okunabilir metin](docs/ders/Staj-Defterim-Proje-Raporu.md)
-- [Teknik ders sunumu (28 slayt, PDF)](docs/ders/Staj-Defterim-Ders-Sunumu.pdf) · [Kelimesi kelimesine sunum metni](docs/ders/SUNUM-NOTLARI.md) · [Düzenlenebilir sunum kaynağı](docs/ders/Staj-Defterim-Sunum-Kaynagi.zip)
+- [Teknik ders sunumu (15 slayt, PDF)](docs/ders/Staj-Defterim-Ders-Sunumu.pdf) · [Sunum konuşma metni](docs/ders/SUNUM-NOTLARI.md) · [Etkileşimli HTML sunumu](docs/ders/Staj-Defterim-Etkilesimli-Sunum.html) · [Düzenlenebilir sunum kaynağı](docs/ders/Staj-Defterim-Sunum-Kaynagi.zip)
 - [Düzenlenebilir proje raporu (Word)](docs/ders/Staj-Defterim-Proje-Raporu.docx)
 - [Fikirden yeniden incelemeye: geliştirme ve yayın vaka incelemesi](docs/ders/PROJE-SURECI.md)
 - **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** Derleme 1, Apple’ın 2.1 isteğine fiziksel iPhone kaydı ve yedi maddelik yanıtla yeniden gönderildi. Sonrasında Derleme 3, tek günlük Word ve klavye düzeltmeleriyle 1’in yerini aldı. Son durum **1.0 (3) · Ready for Distribution**, Türkiye App Store’da yayımlandı. Derleme 2 incelemeye gönderilmedi.

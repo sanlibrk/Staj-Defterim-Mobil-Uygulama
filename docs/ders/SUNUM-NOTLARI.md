@@ -1,57 +1,94 @@
-# Staj Defterim — sınıfta kelimesi kelimesine anlatım
+# Staj Defterim — 15 slaytlık sınıf anlatımı
 
-**Süre:** 10–12 dakika. **Rota:** 1–4 / 5–8 / 9–13 / 14–17 / 18–21 / 22–26. Slayt 27–28, soru gelirse açılacak teknik kanıt ekleridir. Parantez içindeki ekran hareketlerini okumak yerine uygulayın. Örnek kullanıcı ve medya sentetiktir.
+**Süre:** 10–12 dakika. **Örnek veri:** sentetik, ilk adayın gerçek simülatör ekranları; Build 3 özellikleri sabit kaynak revizyonuyla doğrulandı.
 
-### Slayt 1–4 · Sorun ve arayüz | 00:00–01:40
+## 01 · Staj Defterim
 
-Merhaba hocam. Ben Burak Şanlı. Staj Defterim’i anlatmaya tek bir soruyla başlamak istiyorum: Stajın son günü, iki hafta önce çektiğimiz bir fotoğrafın hangi işe ait olduğunu hatırlayabilir miyiz? Ben bu sorunu sonradan belgeyi daha hızlı yazmakla değil, bilgiyi oluştuğu anda tarihine ve bağlamına bağlamakla çözmeye çalıştım.
+Merhaba hocam, staj sırasında oluşan bilgiyi o günün bağlamında saklamak ve düzenlenebilir belgeye dönüştürmek için tasarladığım iOS uygulamasını anlatacağım. Mağazaya çıkan sürüm 1.0 (3); ekrandaki sentetik kayıt önceki adayın gerçek simülatör görüntüsüdür.
 
-Uygulamada önce stajı açıyoruz, sonra kayda bir takvim günü veriyoruz. O günün işi, yöntemi, sonucu ve öğrendiklerimiz ayrı alanlarda kalıyor. Fotoğrafı da o kayda açıklamasıyla ekleyebiliyoruz. Buradaki ekran görüntüleri mağaza için üretilmiş örnek veriler. Bir öğrencinin gerçek staj defterini göstermiyorum.
+*Kanıt:* README; YAYIN-DURUMU; ilk aday ekran kanıtı.
 
-İkinci ekranda taslağı görüyoruz. Taslak öğrenci yerine karar vermiyor. Yazdığım notları düzenliyor; içeriği görüp uygulamadan önce son söz bende. Belge hazır olunca iOS’un paylaşım arayüzünden Dosyalar’a ya da Word’e gönderebiliyorum. Önemli ayrım şu: Word’e gönderdiğim şey uygulamanın içindeki kaydın kendisi değil, o kayıttan oluşturulmuş ayrı bir dosya. Uygulama mağazaya da çıktı; fakat asıl anlatmak istediğim, bu sonucu mümkün kılan tasarım kararları.
+## 02 · Bir stajın dijital akışı
 
-### Slayt 5–8 · Sorumluluk ayrımı ve model | 01:40–03:15
+Gerçek uygulama kayıtların stajlara göre ayrıldığı bir listeyle açılıyor. Staj detayına girince başlangıç ve bitiş tarihleri, öğrenci ve kurum bilgileri ile o stajın günlükleri geliyor. Build 3, tek gün seçimli Word dışa aktarımını ekledi; eski galeriyi yeni arayüz gibi göstermiyorum.
 
-Beşinci slaytta arayüz ile çekirdek arasındaki sınırı çizdim. SwiftUI, hangi ekranı göstereceğimle ilgileniyor. JournalModel ekran durumunu yönetiyor. JournalStore ve DOCXExporter ise arayüz katmanından bağımsız veri ve belge işi yapıyor. Çekirdek, klavyenin açık olup olmadığını ya da belgeyi hangi uygulamaya gönderdiğimi bilmek zorunda değil.
+*Kanıt:* JournalViews.swift; README; b28de7c.
 
-Şimdi altıncı slaytta save satırına dikkat edelim. Editöre staj listesinin tamamını vermedim. Editöre yalnızca çalıştıracağı kaydetme davranışını geçtim. Hangi stajın düzenlendiğini üst görünüm belirliyor. Bu küçük bir bağımlılık ayrımı. Ama tüm projede soyut depo protokolü var ya da eksiksiz Clean Architecture uyguladım demiyorum. Model bu sürümde somut JournalStore ile çalışıyor.
+## 03 · Günlük formu ve onaylı taslak
 
-Yedinci slaytta arayüzdeki liste, depodan yeni sonuç geldikten sonra değişiyor. Yazma hatası fırlarsa atamanın sağ tarafı tamamlanmıyor; eski listeyi göstermeye devam edebiliyoruz. Sekizinci slayttaki LocalDate ise saat dilimini takvim gününden ayırıyor. Bir öğrenci gece geç saatte başka bir saat dilimine geçse de kayıt, anlattığı staj gününe ait kalmalı. Bu nedenle günü yıl, ay ve gün olarak ele aldım; sıralamayı da bu üç değerle yapıyorum.
+Günlükteki iş, yöntem, sonuç ve öğrenilenler ayrı alanlardır. JournalDraft aynı alanlardaki notları birleştirir; ses dökümü iş alanına eklenebilir. Kullanıcı taslağı onaylamadan metin asıl günlükte değişmez.
 
-### Slayt 9–13 · Kayıt hattı ve hata senaryosu | 03:15–05:20
+*Kanıt:* Sources/StajDefteriCore/Models.swift; JournalAudio.swift.
 
-Şimdi kullanıcı Kaydet’e dokunduğunda neler oluyor? Form, kaydı, yeni fotoğrafları ve ses verisini kaydetme davranışına gönderiyor. Başarı varsa editör kapanıyor. Bir hata olursa aynı formda kalıyoruz ve hata açıklamasını görüyoruz. Benim için bu önemliydi: Kullanıcı bir sorun çıktığında bütün yazdıklarını yeniden girmemeli.
+## 04 · Fotoğraf ve ses: çevrim dışı medya
 
-Bir sonraki slaytta aynı güne ikinci kayıt kuralını görüyorsunuz. Başka kimlikli bir kayıt aynı tarihteyse depo bunu reddediyor. Ama aynı UUID’ye sahip eski kaydı düzenlemek ikinci kayıt sayılmıyor. Yani bu kuralın tek koruması arayüzdeki bir düğmenin açık veya kapalı olması değil; yazan katmanda da uygulanıyor.
+İzin verilmezse alternatif kullanıcı akışı korunur. Fotoğraf ve ses verisinin JSON içine gömülmemesinin nedeni büyük ikili verileri ayrı dosyalarda yönetmek. Türkçe tanıma her telefonda zorunlu olarak bulunmaz; destek ve izin varsa cihaz içi tanıma kullanılır.
 
-On birinci slayt dosya sırasını gösteriyor. JSON metin ve medya kimlikleri için; JPEG ve ses dosyası ayrı. Yeni medyayı yazıyorum, sonra JSON’u atomik biçimde değiştiriyorum. Başarıdan sonra artık referans olmayan dosyaları temizliyorum. Yeni yazım hata verirse o sırada yazılmış yeni dosyalar geri alınmaya çalışılıyor. Burada atomik dediğim şey JSON’un değişimi. Toplam işlem birkaç fiziksel dosyadan oluştuğu için, veritabanındaki gibi her olası elektrik kesintisini kapsayan tek bir işlem garantisi vermiyorum.
+*Kanıt:* Sources/StajDefteriApp/PhotoPicker.swift; JournalAudio.swift; Store.swift.
 
-Ses kaydı da dökümden ayrı. Desteklenen cihazda Türkçe tanımayı cihaz üzerinde istiyorum. Kullanıcı izin vermezse veya cihaz desteklemiyorsa çevrimiçi bir servise geçmiyorum; ses kalıyor ve öğrenci metni elle girebiliyor. Sonraki taslak da üretken yapay zekâ çağrısı değil. Notları ve varsa dökümü alanlara yerleştiriyor. Öğrenci sonucu görüp onaylıyor.
+## 05 · Word belgesi: tek gün veya tüm staj
 
-### Slayt 14–17 · Tek günlük Word dışa aktarma | 05:20–07:20
+Tek günlük belge bütün stajın paylaşılmasını önler. Tüm stajda kapak ve gün başlangıcı korunur. Word dosyasında metin düzenlenebilir, resim ve açıklama beraber gelir. Ham ses belgeye eklenmez; onaylanmış döküm günlük metnindeyse aktarılır.
 
-Word tarafı geliştirme sırasında en çok netleştirdiğim konu oldu. İlk sürüm tüm stajı veriyordu. Ama bazen öğretmen yalnız bir günün fotoğrafını ve açıklamasını istiyor. O gün için bütün arşivi paylaşmak gereksiz. Bu yüzden sıfırdan ikinci bir Word motoru yazmadım. Aynı üreticiye bir kapsam gönderdim.
+*Kanıt:* ExportView.swift; DOCXExporter.swift; DOCX örneği.
 
-On dördüncü slaytta entryID boşsa tüm staj, doluysa tek gün. Önce model depodan bir anlık görüntü alıyor. Daha sonra Word dosyası ayrı bir görevde hazırlanıyor. Şimdi on beşinci slayta bakalım. İlk yaptığım şey, seçilen günün UUID’sini bulmak ve listeyi tek güne indirmek. Fotoğrafları ancak bundan sonra okuyorum. Bunun somut sonucu şu: Salı gününün fotoğrafı eksikse, pazartesi gününün tek günlük Word dosyası yine de hazırlanabilmeli. Pazartesinin kendisi yoksa uygulama hata veriyor; yanlışlıkla bütün stajı paylaşmıyor.
+## 06 · SwiftUI’dan depoya: sorumluluk ayrımı
 
-DOCX, Word’de açılan bir ekran görüntüsü değil. Tarih, metin ve belge yapısı XML parçaları; fotoğraflar ayrı medya dosyaları. Aralarındaki ilişki belge paketinin içinde tanımlı. Bu parçalar ZIP kapsayıcısına konuyor. Dosya başarıyla oluşmadan paylaşma seçeneği görünmüyor. On yedinci slayttaki üç durum bu yüzden var: hazırlanıyor, hazır, hata. Hata ile başarılı sonuç aynı ekran davranışına düşmüyor.
+Arayüz olay toplar ama disk formatını bilmez. JournalModel ana aktörde UI durumunu ve async işler akışını yönetir; JournalStore actor yazımı sıralar. Belge üreticisi çıkış formatından sorumludur. Bu pratik sorumluluk ayrımıdır, her bağımlılığın protokolle soyutlanmış olduğu iddiası değil.
 
-### Slayt 18–21 · Klavye sorunu ve Apple incelemesi | 07:20–09:45
+*Kanıt:* Build 3 Sources/StajDefteriApp ve Core.
 
-İlk seferde kısa formu gözden kaçırmıştım. Uzun bir form zaten kayabiliyor. Kısa formda ise klavyeyi aşağı çekme jestini taşıyacak kaydırma her zaman oluşmuyordu. Derleme 2’de Word doğru çıktı verdi ama kısa form kontrolü geçmedi. Onu Apple’a göndermedim.
+## 07 · Depo düzeni ve teknoloji haritası
 
-Derleme 3’te çözüm yeni bir tutamaç eklemek değildi. Formun en yakın UIScrollView öğesini bulup klavye kapatmayı etkileşimli yaptım. Kısa içerikte de dikey esnemeyi açtım. Bir kod satırının değiştirdiği şey kayıt biçimi değil; parmak hareketinin kısa formda da doğal olarak klavyeye aktarılması.
+Kodun tamamını aynı klasöre koymak yerine ekran, iş mantığı, kaynak ve testleri ayırdım. App Store’a giden iOS kodunu b28de7c revizyonunda sabitliyorum; ana dalın tek başına ses ve tek günlük aktarım özelliklerinin tümünü içerdiğini iddia etmiyorum.
 
-Apple tarafında önemli bir ayrım var: Derleme 1 için Apple 2.1 kapsamında gerçek cihaz gösterimi ve yazılı açıklama istedi. TestFlight davetinin ulaştığı doğrulanmayınca mevcut mağaza paketini değiştirmek yerine ayrı bir geliştirme imzasıyla, kayıtlı iPhone’a proje kopyasını Windows üzerinden USB ile kurduk. Fiziksel kayıtta staj oluşturma, günlük, kamera, Türkçe döküm ve Word hazırlama gösterildi. İlk kayıtta özel bilgi görünüyordu; o kayıt iletilmedi. Düzenlenen özel çekim ve yedi maddelik cevap Apple’a eklendi. Bu kanıt Derleme 1’e ait; yeni klavye hareketinin veya tek gün seçiminin gerçek telefonda sınandığı anlamına gelmez.
+*Kanıt:* Build 3 source tree; GELISTIRME-DALLARI.
 
-Yerel Mac olmadığı için mağaza arşivini GitHub Actions’ın macOS çalıştırıcısında hazırladım. Arşivin hazırlanması, imzalanması, Apple’da işlenmesi ve incelemeye gönderilmesi ayrı aşamalardı. Yeni imzalı paket hazır ve seçilebilir olana kadar eski başvuru korundu; sonra 3 numaralı paket seçilerek gönderildi.
+## 08 · Kayıt modeli ve tarih kuralları
 
-### Slayt 22–26 · Kanıt, tercih ve kapanış | 09:45–11:30
+Internship ve JournalEntry modelleri Codable ve Sendable. Tarih YYYY-AA-GG biçiminde kodlanır ve yerel gösterim takvim tarihini kaydırmaz. Aynı stajda duplicateEntryDate kuralı depoda uygulanır; böylece arayüz dışından da korunur.
 
-10 Aralık’ta Derleme 3 Apple tarafından onaylandı. App Store Connect’te Ready for Distribution ve bağlı paket numarası 3 göründü. Türkiye App Store sayfasının halka açık olduğunu da ayrı doğruladık. Android prototipi bunun parçası değil. Yeni iki değişiklik için kaynak ve simülatör kanıtı var; kapsamlı bir gerçek cihaz matrisi yaptığımı söylemiyorum.
+*Kanıt:* Sources/StajDefteriCore/Models.swift; JournalStore.swift.
 
-Bu çalışmada en çok savunabileceğim karar, katmanları doğru noktalarda ayırmak oldu. ExportView paylaşılacak dosya hazır mı diye bakıyor. DOCXExporter Word yapısını oluşturuyor. Arşiv katmanı ZIP biçimini karşılıyor. Buna karşılık JournalStore bugün doğrulama ve kalıcı yazımı birlikte yönetiyor; proje büyürse orası ayrılabilir. JSON küçük veri ve çevrimdışı kullanım için pratikti. Çok büyük kayıtlar, sorgular veya cihazlar arası eşitleme gerekirse başka bir depolama çözümüne bakarım. Bu ihtiyaçlar yayındaki sürümün parçası değil.
+## 09 · Kalıcı yazma ve hata geri dönüşü
 
-(Gösteri mümkünse örnek stajı ve iki farklı dışa aktarma sonucunu açın. Telefon veya ağ uygun değilse 14–16. slaytlarda aynı farkı kod ve sentetik Word çıktısıyla gösterin.)
+Yeni veriyi yazdıktan sonra eski kayıt indeksini atomik değiştirmek eski dosyaları erken silme riskini azaltır. Atomik çok dosyalı veritabanı işlemi garanti etmez. Başarısız işlemde uygulama yazılmış yeni medyayı kaldırmayı dener; açılışta referansı kalmamış dosyaları da denetler.
 
-Son olarak şunu vurgulamak istiyorum: Projenin sonucu yalnızca “mağazaya bir uygulama koydum” değil. Bir günlük kaydının nereden nereye gittiğini, nerede hata verebildiğini ve hangi doğrulamanın hangi iddiayı desteklediğini gösterebiliyorum. Kaynak satırları, çalışma kaydı ve mağaza bağlantısı son slaytta. Teşekkür ederim.
+*Kanıt:* JournalStore.commit / load; JournalModel / EntryEditor.
+
+## 10 · Kayıt ekranı ve klavye düzeltmesi
+
+Staj ve günlük seçimini üst görünüm yönetir, editör dışarıdan gelen kaydetme davranışını çalıştırır. İlk tek günlük Word adayı olan Build 2 klavye kabul testini geçmedi; kısa formda bile doğal aşağı kaydırma için scroll view etkileşimli kapatma ve bounce ayarı yapıldı.
+
+*Kanıt:* PR #6; Build3 JournalEditors.swift; iOS CI.
+
+## 11 · Tek günlük DOCX: filtrele, üret, paylaş
+
+Kapsam filtreleme fotoğraflar okunmadan yapılır. Tek günlük seçimde olmayan UUID için hata oluşur; tüm staj seçimi kendiliğinden açılmaz. DOCXExporter belge parçalarını ve ilişkileri üretir, DOCXArchive ZIP kapsayıcısını oluşturur. Dosya bitmeden paylaşım başlamaz.
+
+*Kanıt:* Build3 exportSnapshot, JournalModel.export, DOCXExporter.
+
+## 12 · Test kapsamı: hangi iddia doğrulandı?
+
+Temel 7 testin geçtiği ilk kaynak kanıtı ile sonraki Build 3 simülatör kapsamını ayrı tutuyorum. Word’ün gerçek masaüstü uygulamasında düzenlenebildiği kontrol edildi. Fiziksel iPhone 16 videosu yalnız Build 1’in temel akışını kanıtlar; bütün cihaz kombinasyonlarını değil.
+
+*Kanıt:* README; CI 48418018320; yayın günlüğü.
+
+## 13 · Mac olmadan iOS paketinin yayın hattı
+
+Yerel Mac olmadığı için GitHub macOS çalıştırıcısı Xcode arşivini oluşturdu. Arşiv, dağıtım imzası, Apple yüklemesi ve incelemesi ayrı adımlar. Gerçek cihaz kurulumu ayrı geliştirme imzasıyla Windows USB üzerinden yapıldı. Gizli sertifika ve aygıt bilgileri sunumda paylaşılmaz.
+
+*Kanıt:* docs/ders/YAYIN-DURUMU.md; PROJE-SURECI.md.
+
+## 14 · İlk başvurudan Build 3 onayına
+
+Apple’ın ilk isteği 2.1 kapsamında ürün davranışının gerçek cihazda gösterilmesiydi; ilk aday onaylanmadı. Build 2 klavye nedeniyle incelemeye verilmedi. 10 Aralık Build 3 onaylanarak dağıtıma hazır oldu; Türkiye’de ürün sayfası ayrıca görüldü. Bu, indirme ve kesin yayın saati istatistiği değildir.
+
+*Kanıt:* docs/ders/YAYIN-DURUMU.md; App Store.
+
+## 15 · Teknik tercihler, sınırlar ve kaynaklar
+
+Sonuç olarak yalnız çalışan bir ürün değil; verinin ekran, çekirdek, yerel dosyalar ve düzenlenebilir belge boyunca nasıl ilerlediğini açıklayabiliyorum. Gösterimde örnek bir kaydı düzenleyip tek gün ve tüm staj dosyalarını karşılaştıracağım. Kaynak kod, PR, CI ve mağaza sayfası burada. Teşekkür ederim.
+
+*Kanıt:* README; PR #6; CI; App Store; yayın günlüğü.
+
