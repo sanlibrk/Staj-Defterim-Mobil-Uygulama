@@ -37,6 +37,7 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 
 - [Ayrıntılı proje raporu (PDF)](docs/ders/Staj-Defterim-Proje-Raporu.pdf) · [GitHub’da okunabilir metin](docs/ders/Staj-Defterim-Proje-Raporu.md)
 - [Teknik ders sunumu (15 slayt, PDF)](docs/ders/Staj-Defterim-Ders-Sunumu.pdf) · [Sunum konuşma metni](docs/ders/SUNUM-NOTLARI.md) · [Etkileşimli HTML sunumu](docs/ders/Staj-Defterim-Etkilesimli-Sunum.html) · [Düzenlenebilir sunum kaynağı](docs/ders/Staj-Defterim-Sunum-Kaynagi.zip)
+- [Teknik soru-cevap rehberi (88 soru, PDF)](docs/ders/Staj_Defterim_Teknik_Soru_Cevap.pdf) · [GitHub’da oku](docs/ders/STAJ_DEFTERIM_TEKNIK_SORU_CEVAP.md)
 - [Düzenlenebilir proje raporu (Word)](docs/ders/Staj-Defterim-Proje-Raporu.docx)
 - [Fikirden yeniden incelemeye: geliştirme ve yayın vaka incelemesi](docs/ders/PROJE-SURECI.md)
 - **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** Derleme 1, Apple’ın 2.1 isteğine fiziksel iPhone kaydı ve yedi maddelik yanıtla yeniden gönderildi. Sonrasında Derleme 3, tek günlük Word ve klavye düzeltmeleriyle 1’in yerini aldı. Son durum **1.0 (3) · Ready for Distribution**, Türkiye App Store’da yayımlandı. Derleme 2 incelemeye gönderilmedi.
