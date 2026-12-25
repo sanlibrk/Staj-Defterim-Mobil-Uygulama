@@ -35,7 +35,7 @@ class MainActivity : FlutterActivity() {
                     null
                 }
                 val root = File(cacheDir, "StajDefteriExports").canonicalPath + File.separator
-                if (file == null || !file.path.startsWith(root) || file.name != FILE_NAME || !file.isFile) {
+                if (file == null || !file.path.startsWith(root) || !FILE_NAME.matches(file.name) || !file.isFile) {
                     result.error("INVALID_FILE", "Word belgesi bulunamadı.", null)
                     return@setMethodCallHandler
                 }
@@ -44,7 +44,7 @@ class MainActivity : FlutterActivity() {
                     val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
                         type = DOCX_MIME
-                        putExtra(Intent.EXTRA_TITLE, FILE_NAME)
+                        putExtra(Intent.EXTRA_TITLE, file.name)
                     }
                     @Suppress("DEPRECATION")
                     startActivityForResult(intent, SAVE_CODE)
@@ -112,7 +112,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val SAVE_CODE = 6208
-        private const val FILE_NAME = "Staj Defteri.docx"
+        private val FILE_NAME = Regex("""Staj Defteri(?: - [0-9]{4}-[0-9]{2}-[0-9]{2})?\.docx""")
         private const val DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     }
 }

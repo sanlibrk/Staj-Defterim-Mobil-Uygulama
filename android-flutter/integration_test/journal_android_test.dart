@@ -75,6 +75,17 @@ void main() {
       exports.listSync(recursive: true).any((x) => x.path.endsWith(docxName)),
       isTrue,
     );
+    await tester.tap(find.text('Bitti'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Tek gün seç'), 100);
+    await tester.tap(find.text('Tek gün seç'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tek günü Word’e aktar'), findsOneWidget);
+    final chosen = dayLabel(journal.records.single.entries.single.date);
+    await tester.tap(find.text(chosen));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    expect(find.text('Word belgesi hazır'), findsOneWidget);
+    expect(exports.listSync(recursive: true).any((x) => x.path.endsWith('Staj Defteri - ${journal.records.single.entries.single.date}.docx')), isTrue);
     final reopened = Journal(directory);
     await reopened.open();
     expect(reopened.records.single.studentName, 'Ada Örnek');

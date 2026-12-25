@@ -49,15 +49,16 @@ class JournalPhoto {
 class JournalAudio {
   final String id;
   final int durationMs;
-  JournalAudio({String? id, required this.durationMs}) : id = id ?? uuid.v4();
+  final String transcript;
+  JournalAudio({String? id, required this.durationMs, this.transcript = ''}) : id = id ?? uuid.v4();
 
   factory JournalAudio.fromJson(Map<String, dynamic> j) {
     final duration = j['durationMs'] as int;
     if (duration < 0) throw const FormatException('Geçersiz ses süresi.');
-    return JournalAudio(id: j['id'] as String, durationMs: duration);
+    return JournalAudio(id: j['id'] as String, durationMs: duration, transcript: j['transcript'] as String? ?? '');
   }
 
-  Map<String, dynamic> toJson() => {'id': id, 'durationMs': durationMs};
+  Map<String, dynamic> toJson() => {'id': id, 'durationMs': durationMs, 'transcript': transcript};
 }
 
 class JournalEntry {

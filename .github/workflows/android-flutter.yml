@@ -1,7 +1,7 @@
 name: Flutter Android
 on:
   push:
-    branches: [main, android/flutter-port]
+    branches: [main, android/flutter-port, android/build3-parity]
     paths: ['android-flutter/**', '.github/workflows/android-flutter.yml']
   pull_request:
     paths: ['android-flutter/**', '.github/workflows/android-flutter.yml']

@@ -57,6 +57,20 @@ void main() {
       expect(await exportWord(internship, pictures, output), isNot(result));
     },
   );
+  test('single day export has own title, safe name, no cover page break or other metadata', () async {
+    final root = await Directory.systemTemp.createTemp('staj-word-day');
+    addTearDown(() => root.delete(recursive: true));
+    final internship = Internship(studentName: 'Ada', school: 'SCHOOL_SECRET', workplace: 'Örnek',
+      entries: [JournalEntry(date: '2026-07-01', work: 'Tek gün.')]);
+    final result = await exportWord(internship, root, root, singleDay: true);
+    expect(result, endsWith('Staj Defteri - 2026-07-01.docx'));
+    final zip = ZipDecoder().decodeBytes(File(result).readAsBytesSync(), verify: true);
+    final body = utf8.decode(zip.findFile('word/document.xml')!.content);
+    expect(body, contains('Günlük Staj Kaydı'));
+    expect(body, contains('Tek gün.'));
+    expect(body, isNot(contains('SCHOOL_SECRET')));
+    expect(body, isNot(contains('<w:pageBreakBefore/>')));
+  });
   test('missing image does not publish a partial document', () async {
     final root = await Directory.systemTemp.createTemp('staj-word-error');
     addTearDown(() => root.delete(recursive: true));

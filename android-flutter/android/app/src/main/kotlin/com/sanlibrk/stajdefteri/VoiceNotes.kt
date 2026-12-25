@@ -4,6 +4,16 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.os.Handler
+import android.os.Looper
+import android.os.ParcelFileDescriptor
+import java.io.ByteArrayOutputStream
+import java.util.concurrent.Executors
+
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.net.Uri
@@ -30,6 +40,14 @@ internal class VoiceNotes(
     private var permissionForDictation = false
     private var recognizer: SpeechRecognizer? = null
     private var foreground = true
+    private val main = Handler(Looper.getMainLooper())
+    private val decoder = Executors.newSingleThreadExecutor()
+    private var conversionToken: Any? = null
+    private var conversionRead: ParcelFileDescriptor? = null
+    private var conversionWrite: ParcelFileDescriptor? = null
+    private var conversionTimeout: Runnable? = null
+    private var recordingTimeout: Runnable? = null
+    private val maxRecordingMs = 60_000L
     private var recorder: MediaRecorder? = null
     private var current: File? = null
     private var startedAt = 0L
@@ -47,6 +65,11 @@ internal class VoiceNotes(
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "start" -> requestMicrophone(result, false)
+            "transcribe" -> transcribe(call.argument<String>("path"), result)
+            "cancelTranscription" -> {
+                clearTranscription()
+                result.success(null)
+            }
             "startDictation" -> {
                 if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)) {
                     result.error("dictation_unavailable", "Bu cihazda çevrim dışı konuşma tanıma yok. Kısa not yazabilir veya ses kaydı saklayabilirsiniz.", null)
@@ -93,7 +116,7 @@ internal class VoiceNotes(
     }
 
     private fun requestMicrophone(reply: MethodChannel.Result, dictation: Boolean) {
-        if (recorder != null || recognizer != null || permissionReply != null) {
+        if (recorder != null || recognizer != null || permissionReply != null || conversionToken != null) {
             reply.error("recording_busy", "Başka bir ses kaydı yapılıyor.", null)
             return
         }
@@ -234,6 +257,10 @@ internal class VoiceNotes(
             media.setAudioChannels(1)
             media.setAudioEncodingBitRate(64000)
             media.setAudioSamplingRate(44100)
+            media.setMaxDuration(maxRecordingMs.toInt())
+            media.setOnInfoListener { source, what, _ ->
+                if (recorder === source && what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) sendStopped()
+            }
             media.setOutputFile(file.absolutePath)
             media.setOnErrorListener { source, _, _ ->
                 if (recorder === source) {
@@ -244,6 +271,9 @@ internal class VoiceNotes(
             media.prepare()
             media.start()
             startedAt = SystemClock.elapsedRealtime()
+            recordingTimeout = Runnable { if (recorder === media) sendStopped() }.also {
+                main.postDelayed(it, maxRecordingMs)
+            }
             reply.success(null)
         } catch (_: Exception) {
             cancelRecording()
@@ -254,15 +284,26 @@ internal class VoiceNotes(
     private fun finishRecording(): Map<String, Any>? {
         val media = recorder ?: return null
         val file = current
-        val duration = SystemClock.elapsedRealtime() - startedAt
+        recordingTimeout?.let { main.removeCallbacks(it) }
+        recordingTimeout = null
+        val duration = (SystemClock.elapsedRealtime() - startedAt).coerceAtMost(maxRecordingMs)
         recorder = null
         current = null
         var valid = false
         try {
             media.stop()
             valid = duration >= 300 && file?.isFile == true && file.length() > 8
-        } catch (_: Exception) { /* MediaRecorder may throw for too short a capture. */ }
+        } catch (_: Exception) { /* already stopped or a failed capture */ }
         finally { try { media.release() } catch (_: Exception) { } }
+        if (!valid && file != null && duration >= 300) {
+            try {
+                val extractor = MediaExtractor()
+                try {
+                    extractor.setDataSource(file.absolutePath)
+                    valid = extractor.trackCount > 0 && extractor.getTrackFormat(0).containsKey(MediaFormat.KEY_DURATION)
+                } finally { extractor.release() }
+            } catch (_: Exception) { }
+        }
         if (!valid || file == null) {
             file?.delete()
             return null
@@ -271,6 +312,8 @@ internal class VoiceNotes(
     }
 
     private fun cancelRecording() {
+        recordingTimeout?.let { main.removeCallbacks(it) }
+        recordingTimeout = null
         val media = recorder
         recorder = null
         if (media != null) {
@@ -286,14 +329,208 @@ internal class VoiceNotes(
         channel.invokeMethod(if (data == null) "recordingInterrupted" else "recordingStopped", data)
     }
 
-    private fun play(raw: String?, reply: MethodChannel.Result) {
+    private fun privateAudio(raw: String?): File? {
         val file = try { raw?.let { File(it).canonicalFile } } catch (_: Exception) { null }
-        val allowed = try {
+        return try {
             val roots = listOf(buffer, File(activity.filesDir, "journal/audio"), File(activity.filesDir, "journal/picker-draft"))
-            file != null && file.extension == "m4a" && file.isFile &&
-                roots.any { file.path.startsWith(it.canonicalPath + File.separator) }
-        } catch (_: Exception) { false }
-        if (!allowed || file == null || recorder != null || recognizer != null) {
+            file?.takeIf { it.extension == "m4a" && it.isFile &&
+              roots.any { root -> it.path.startsWith(root.canonicalPath + File.separator) } }
+        } catch (_: Exception) { null }
+    }
+
+    /**
+     * Android 13+ file recognition uses an explicit PCM input and an on-device
+     * service only. We accept only the segmented-file protocol, never a legacy
+     * result from a recognizer that silently falls back to listening live.
+     */
+    private fun transcribe(raw: String?, reply: MethodChannel.Result) {
+        val file = privateAudio(raw)
+        if (file == null || recorder != null || recognizer != null || conversionToken != null) {
+            reply.error("transcription_failed", "Ses notu açılamadı veya başka bir ses işlemi sürüyor.", null)
+            return
+        }
+        if (Build.VERSION.SDK_INT < 33 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)) {
+            reply.error("transcription_unavailable", "Bu cihazda kayıt için çevrimdışı Türkçe tanıma yok. Ses metnini elle düzenleyebilirsiniz.", null)
+            return
+        }
+        // Existing microphone authorization is required by the system recognizer.
+        // Do not prompt for new microphone permission for file conversion.
+        if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            reply.error("transcription_unavailable", "Çevrimdışı sistem tanıyıcısı kullanılamıyor. Ses metnini elle düzenleyebilirsiniz.", null)
+            return
+        }
+        stopPlayback()
+        val token = Any()
+        conversionToken = token
+        conversionTimeout = Runnable {
+            if (conversionToken === token) failTranscription("Dönüştürme zamanında tamamlanmadı. Ses notunuz korundu.")
+        }.also { main.postDelayed(it, 60_000L) }
+        decoder.submit {
+            try {
+                val pcm = decodeRecording(file)
+                main.post { if (conversionToken === token) recognizeRecording(token, pcm) }
+            } catch (_: Exception) {
+                main.post { if (conversionToken === token) failTranscription("Ses notu okunamadı. Metni elle düzenleyebilirsiniz.") }
+            }
+        }
+        reply.success(null)
+    }
+
+    private data class Pcm(val bytes: ByteArray, val rate: Int, val channels: Int)
+
+    /** Decode bounded AAC/M4A to 16-bit linear PCM, without a temporary audio file. */
+    private fun decodeRecording(file: File): Pcm {
+        val extractor = MediaExtractor()
+        var codec: MediaCodec? = null
+        var started = false
+        try {
+            extractor.setDataSource(file.absolutePath)
+            val track = (0 until extractor.trackCount).firstOrNull {
+                extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
+            } ?: error("no audio")
+            val format = extractor.getTrackFormat(track)
+            extractor.selectTrack(track)
+            val media = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME) ?: error("no mime"))
+            codec = media
+            media.configure(format, null, null, 0)
+            media.start()
+            started = true
+            val output = ByteArrayOutputStream()
+            val info = MediaCodec.BufferInfo()
+            var rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+            var inputDone = false
+            var outputDone = false
+            val deadline = SystemClock.elapsedRealtime() + 15_000L
+            while (!outputDone) {
+                check(SystemClock.elapsedRealtime() < deadline) { "decode timeout" }
+                if (!inputDone) {
+                    val input = media.dequeueInputBuffer(10_000L)
+                    if (input >= 0) {
+                        val buf = media.getInputBuffer(input) ?: error("no buffer")
+                        buf.clear()
+                        val count = extractor.readSampleData(buf, 0)
+                        if (count < 0) {
+                            media.queueInputBuffer(input, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            inputDone = true
+                        } else {
+                            media.queueInputBuffer(input, 0, count, extractor.sampleTime, 0)
+                            extractor.advance()
+                        }
+                    }
+                }
+                val index = media.dequeueOutputBuffer(info, 10_000L)
+                if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    val f = media.outputFormat
+                    rate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                    channels = f.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                    if (f.containsKey(MediaFormat.KEY_PCM_ENCODING))
+                        check(f.getInteger(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_16BIT)
+                    check(channels in 1..2 && rate in 8000..48000)
+                } else if (index >= 0) {
+                    try {
+                        val buf = media.getOutputBuffer(index) ?: error("no output")
+                        buf.position(info.offset)
+                        buf.limit(info.offset + info.size)
+                        val bytes = ByteArray(info.size)
+                        buf.get(bytes)
+                        check(output.size() + bytes.size <= 12_000_000) { "recording too long" }
+                        output.write(bytes)
+                        outputDone = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
+                    } finally { media.releaseOutputBuffer(index, false) }
+                }
+            }
+            check(output.size() > 0)
+            return Pcm(output.toByteArray(), rate, channels)
+        } finally {
+            if (started) try { codec?.stop() } catch (_: Exception) { }
+            try { codec?.release() } catch (_: Exception) { }
+            extractor.release()
+        }
+    }
+
+    @android.annotation.TargetApi(33)
+    private fun recognizeRecording(token: Any, pcm: Pcm) {
+        try {
+            val pipe = ParcelFileDescriptor.createPipe()
+            conversionRead = pipe[0]
+            conversionWrite = pipe[1]
+            val speech = SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
+            recognizer = speech
+            val parts = mutableListOf<String>()
+            val input = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pipe[0])
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, pcm.channels)
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, pcm.rate)
+                putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE)
+            }
+            speech.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {}
+                override fun onBeginningOfSpeech() {}
+                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onPartialResults(partialResults: Bundle?) {}
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+                override fun onSegmentResults(segmentResults: Bundle) {
+                    if (conversionToken !== token) return
+                    val text = segmentResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim()
+                    if (!text.isNullOrEmpty()) parts.add(text)
+                }
+                override fun onEndOfSegmentedSession() {
+                    if (conversionToken !== token) return
+                    val text = parts.joinToString(" ").trim()
+                    if (text.isEmpty()) failTranscription("Konuşma algılanmadı. Ses notunuz korundu.")
+                    else {
+                        clearTranscription()
+                        channel.invokeMethod("transcriptionResult", text)
+                    }
+                }
+                override fun onResults(results: Bundle?) {
+                    if (conversionToken === token) failTranscription("Cihaz kayıt dosyasından tanımayı desteklemiyor. Metni elle düzenleyebilirsiniz.")
+                }
+                override fun onError(error: Int) {
+                    if (conversionToken === token) failTranscription("Türkçe çevrimdışı kayıt tanıması tamamlanamadı. Ses notunuz korundu.")
+                }
+            })
+            speech.startListening(input)
+            // Retain only the service's duplicated read end; write off the UI thread.
+            val writer = pipe[1]
+            decoder.submit {
+                try { ParcelFileDescriptor.AutoCloseOutputStream(writer).use { it.write(pcm.bytes) } }
+                catch (_: Exception) {
+                    main.post { if (conversionToken === token) failTranscription("Cihaz kayıt dosyasını işleyemedi.") }
+                }
+            }
+        } catch (_: Exception) {
+            if (conversionToken === token) failTranscription("Çevrimdışı kayıt tanıması başlatılamadı.")
+        }
+    }
+
+    private fun failTranscription(message: String) {
+        clearTranscription()
+        channel.invokeMethod("transcriptionFailed", message)
+    }
+
+    private fun clearTranscription() {
+        if (conversionToken == null) return
+        conversionToken = null
+        conversionTimeout?.let { main.removeCallbacks(it) }
+        conversionTimeout = null
+        cancelDictation()
+        try { conversionRead?.close() } catch (_: Exception) { }
+        try { conversionWrite?.close() } catch (_: Exception) { }
+        conversionRead = null
+        conversionWrite = null
+    }
+
+    private fun play(raw: String?, reply: MethodChannel.Result) {
+        val file = privateAudio(raw)
+        if (file == null || recorder != null || recognizer != null || conversionToken != null) {
             reply.error("playback_failed", "Ses kaydı açılamadı.", null)
             return
         }
@@ -343,6 +580,10 @@ internal class VoiceNotes(
 
     fun onPause() {
         foreground = false
+        if (conversionToken != null) {
+            clearTranscription()
+            channel.invokeMethod("transcriptionCancelled", null)
+        }
         if (recognizer != null) {
             cancelDictation()
             channel.invokeMethod("dictationCancelled", null)
@@ -356,6 +597,8 @@ internal class VoiceNotes(
 
     fun dispose() {
         channel.setMethodCallHandler(null)
+        clearTranscription()
+        decoder.shutdownNow()
         cancelDictation()
         cancelRecording()
         stopPlayback()

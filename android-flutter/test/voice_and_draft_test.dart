@@ -11,6 +11,15 @@ import 'package:staj_defteri/recovery.dart';
 import 'package:staj_defteri/voice.dart';
 
 void main() {
+  test('four-section draft is editable and merges only supplied notes and transcripts', () {
+    final draft = DailyDraft.fromNotes(existingWork: 'Var olan.', shortNotes: 'iş yaptım',
+      dictation: '', photoCaptions: [], existingMethod: 'Mevcut yöntem.', methodNotes: 'ölçtüm',
+      resultNotes: 'sonuç aldım', learningNotes: 'iletişim kurdum', transcripts: ['kayıt notu', 'iş yaptım']);
+    expect(draft.fields, ['Var olan.\nİş yaptım.\nKayıt notu.', 'Mevcut yöntem.\nÖlçtüm.', 'Sonuç aldım.', 'İletişim kurdum.']);
+    final legacy = JournalAudio.fromJson({'id': uuid.v4(), 'durationMs': 1000});
+    expect(legacy.transcript, '');
+  });
+
   test(
     'daily draft preserves existing prose and keeps captions with photos',
     () {
@@ -21,10 +30,10 @@ void main() {
         photoCaptions: ['   ', ' Deneme fotoğrafı '],
       );
       expect(draft.work, contains('Mevcut paragraf.'));
-      expect(draft.work, contains('Kısa notlar\nİki test yaptım.'));
+      expect(draft.work, contains('İki test yaptım.'));
       expect(
         draft.work,
-        contains('Konuşma dökümü\nSonucu ekiple kontrol ettim.'),
+        contains('Sonucu ekiple kontrol ettim.'),
       );
       expect(draft.work, isNot(contains('Deneme fotoğrafı')));
       expect(draft.photoCaptions, ['Deneme fotoğrafı']);
@@ -58,7 +67,7 @@ void main() {
       await journal.open();
       final internship = Internship(studentName: 'Ada', workplace: 'Örnek');
       await journal.saveInternship(internship);
-      final record = JournalAudio(durationMs: 1450);
+      final record = JournalAudio(durationMs: 1450, transcript: 'Kayıt metni.');
       final fake = await File(
         '${directory.path}/fixture.m4a',
       ).writeAsBytes(List.generate(32, (i) => i));
@@ -101,6 +110,7 @@ void main() {
       await other.open();
       final saved = other.records.single.entries.single;
       expect(saved.audio.single.durationMs, 1450);
+      expect(saved.audio.single.transcript, 'Kayıt metni.');
       expect(saved.shortNotes, 'İlk test');
       await other.deleteEntry(internship.id, entry.id);
       expect(await other.audioFile(record.id).exists(), isFalse);
@@ -157,9 +167,11 @@ void main() {
       await tester.ensureVisible(find.text('Günlük taslağı oluştur'));
       await tester.tap(find.text('Günlük taslağı oluştur'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Önizle'));
+      await tester.pumpAndSettle();
       expect(find.text('Günlük taslağını incele'), findsOneWidget);
       expect(journal.records.single.entries, isEmpty);
-      await tester.tap(find.text('Ne yaptım alanına uygula'));
+      await tester.tap(find.text('Taslağı günlüğe uygula'));
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
         await tester.tap(find.text('Kaydet'));

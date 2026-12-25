@@ -86,15 +86,21 @@ const _startRels =
 Future<String> exportWord(
   Internship internship,
   Directory source,
-  Directory destination,
-) => compute(_export, (internship.toJsonDeep(), source.path, destination.path));
-String _export((Map<String, dynamic>, String, String) request) {
-  final (record, photoDir, outputDir) = request;
+  Directory destination, {
+  bool singleDay = false,
+}) => compute(_export, (internship.toJsonDeep(), source.path, destination.path, singleDay));
+String _export((Map<String, dynamic>, String, String, bool) request) {
+  final (record, photoDir, outputDir, singleDay) = request;
   final data = Internship.fromJson(record);
   final directory = Directory('$outputDir/${uuid.v4()}')
     ..createSync(recursive: true);
   final staging = File('${directory.path}/.partial');
-  final target = File('${directory.path}/$docxName');
+  if (singleDay && data.entries.length != 1) {
+    directory.deleteSync(recursive: true);
+    throw const JournalException('Tek gün için bir günlük seçin.');
+  }
+  final name = singleDay ? 'Staj Defteri - ${data.entries.single.date}.docx' : docxName;
+  final target = File('${directory.path}/$name');
   final zip = ZipFileEncoder();
   var opened = false;
   try {
@@ -103,24 +109,18 @@ String _export((Map<String, dynamic>, String, String) request) {
     _add(zip, '[Content_Types].xml', contentTypes);
     _add(zip, '_rels/.rels', packageRelationships);
     _add(zip, 'word/styles.xml', styles);
-    final body = StringBuffer(_paragraph('Staj Defteri', style: 'Title'));
+    final body = StringBuffer(_paragraph(singleDay ? 'Günlük Staj Kaydı' : 'Staj Defteri', style: 'Title'));
     final labels = [
       'Öğrenci',
-      'Öğrenci numarası',
-      'Okul',
-      'Bölüm',
+      if (!singleDay) ...['Öğrenci numarası', 'Okul', 'Bölüm'],
       'Staj yeri',
-      'Başlangıç tarihi',
-      'Bitiş tarihi',
+      if (!singleDay) ...['Başlangıç tarihi', 'Bitiş tarihi'],
     ];
     final values = [
       data.studentName,
-      data.studentNumber,
-      data.school,
-      data.department,
+      if (!singleDay) ...[data.studentNumber, data.school, data.department],
       data.workplace,
-      _date(data.startDate),
-      _date(data.endDate),
+      if (!singleDay) ...[_date(data.startDate), _date(data.endDate)],
     ];
     for (var i = 0; i < labels.length; i++) {
       body.write(_paragraph(labels[i], style: 'Label'));
@@ -131,7 +131,7 @@ String _export((Map<String, dynamic>, String, String) request) {
       ..sort((a, b) => a.date.compareTo(b.date));
     var number = 0;
     for (final entry in entries) {
-      body.write(_paragraph(_date(entry.date), style: 'Heading1', start: true));
+      body.write(_paragraph(_date(entry.date), style: 'Heading1', start: !singleDay));
       for (var i = 0; i < fields.length; i++) {
         body.write(_paragraph(fields[i], style: 'Heading2'));
         body.write(_paragraph(entry.fields[i]));

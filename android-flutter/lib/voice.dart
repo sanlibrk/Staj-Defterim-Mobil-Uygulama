@@ -52,6 +52,8 @@ class VoiceBridge {
     });
   }
 
+  Future<void> transcribe(File file) => channel.invokeMethod<void>('transcribe', {'path': file.path});
+  Future<void> cancelTranscription() => channel.invokeMethod<void>('cancelTranscription');
   Future<void> start() => channel.invokeMethod<void>('start');
   Future<void> startDictation() => channel.invokeMethod<void>('startDictation');
   Future<void> finishDictation() =>
