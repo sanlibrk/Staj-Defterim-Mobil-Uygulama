@@ -997,19 +997,12 @@ class _EntryEditorState extends EditorState<EntryEditor> {
         if (id != null && text.isNotEmpty) {
           final item = voices.where((item) => item.note.id == id).firstOrNull;
           if (item != null && mounted) {
-            final edit = TextEditingController(text: text);
-            final accepted = await showDialog<String>(context: context, builder: (context) => AlertDialog(
-              title: const Text('Ses metnini incele'),
-              content: TextField(controller: edit, minLines: 3, maxLines: 8,
-                decoration: const InputDecoration(labelText: 'Düzenlenebilir ses metni')),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
-                TextButton(onPressed: () => Navigator.pop(context, edit.text), child: const Text('Metni uygula')),
-              ],
-            ));
-            edit.dispose();
+            final accepted = await showDialog<List<String>>(context: context,
+              builder: (_) => _NoteInputDialog(title: 'Ses metnini incele',
+                labels: const ['Düzenlenebilir ses metni'], initial: [text], submit: 'Metni uygula'));
+
             if (accepted != null && mounted) {
-              setState(() => item.transcript.text = accepted);
+              setState(() => item.transcript.text = accepted.single);
               try { await _writeDraft(); } catch (_) { /* editor text is retained */ }
             }
           }
@@ -1154,21 +1147,11 @@ class _EntryEditorState extends EditorState<EntryEditor> {
   Future<void> _reviewDraft() async {
     if (busy || voiceAction || microphoneActive) return;
     FocusScope.of(context).unfocus();
-    final notes = List.generate(3, (_) => TextEditingController());
-    final drafts = await showDialog<List<String>>(context: context, builder: (context) => AlertDialog(
-      title: const Text('Günlük taslağı oluştur'),
-      scrollable: true,
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('Kısa notlarınızı ilgili alanlara ekleyin. Ses notu metinleri Ne yaptım bölümüne eklenir.'),
-        for (var i = 0; i < 3; i++)
-          TextField(controller: notes[i], minLines: 2, maxLines: 5, decoration: InputDecoration(labelText: 'Kısa not: ${fields[i+1]}')),
-      ]),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
-        TextButton(onPressed: () => Navigator.pop(context, notes.map((n) => n.text).toList()), child: const Text('Önizle')),
-      ],
-    ));
-    for (final n in notes) { n.dispose(); }
+    final drafts = await showDialog<List<String>>(context: context, builder: (_) => _NoteInputDialog(
+      title: 'Günlük taslağı oluştur',
+      description: 'Kısa notlarınızı ilgili alanlara ekleyin. Ses notu metinleri Ne yaptım bölümüne eklenir.',
+      labels: [for (var i = 1; i < 4; i++) 'Kısa not: ${fields[i]}'],
+      initial: const ['', '', ''], submit: 'Önizle'));
     if (!mounted || drafts == null) return;
     final draft = DailyDraft.fromNotes(
       existingWork: fieldControllers[0].text,
@@ -1850,6 +1833,38 @@ class _EntryEditorState extends EditorState<EntryEditor> {
       ),
     );
   }
+}
+
+class _NoteInputDialog extends StatefulWidget {
+  final String title, submit;
+  final String? description;
+  final List<String> labels, initial;
+  const _NoteInputDialog({required this.title, this.description, required this.labels, required this.initial, required this.submit});
+  @override
+  State<_NoteInputDialog> createState() => _NoteInputDialogState();
+}
+
+class _NoteInputDialogState extends State<_NoteInputDialog> {
+  late final notes = widget.initial.map((text) => TextEditingController(text: text)).toList();
+  @override
+  void dispose() {
+    for (final note in notes) { note.dispose(); }
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    scrollable: true,
+    content: Column(mainAxisSize: MainAxisSize.min, children: [
+      if (widget.description != null) Text(widget.description!),
+      for (var i = 0; i < notes.length; i++)
+        TextField(controller: notes[i], minLines: 2, maxLines: 5, decoration: InputDecoration(labelText: widget.labels[i])),
+    ]),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+      TextButton(onPressed: () => Navigator.pop(context, notes.map((n) => n.text).toList()), child: Text(widget.submit)),
+    ],
+  );
 }
 
 class _DraftReview extends StatefulWidget {

@@ -42,7 +42,7 @@ void main() {
     expect(find.text('Örnek Atölye'), findsOneWidget);
     await tester.tap(find.widgetWithText(ListTile, 'Örnek Atölye'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Günlük kayıt ekle'), 100);
+    await tester.scrollUntilVisible(find.text('Günlük kayıt ekle').hitTestable(), 100);
     await tester.tap(find.text('Günlük kayıt ekle'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -64,7 +64,7 @@ void main() {
     await tester.tap(find.text('Kaydet'));
     await journal.idle;
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Word belgesi oluştur'), -100);
+    await tester.scrollUntilVisible(find.text('Word belgesi oluştur').hitTestable(), -100);
     await tester.tap(find.text('Word belgesi oluştur'));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
     expect(find.text('Word belgesi hazır'), findsOneWidget);
@@ -77,7 +77,7 @@ void main() {
     );
     await tester.tap(find.text('Bitti'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Tek gün seç'), 100);
+    await tester.scrollUntilVisible(find.text('Tek gün seç').hitTestable(), 100);
     await tester.tap(find.text('Tek gün seç'));
     await tester.pumpAndSettle();
     expect(find.text('Tek günü Word’e aktar'), findsOneWidget);

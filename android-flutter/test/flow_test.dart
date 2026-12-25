@@ -47,7 +47,7 @@ void main() {
     );
     await tester.tap(find.widgetWithText(ListTile, 'Örnek Kurum'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Günlük kayıt ekle'), 100);
+    await tester.scrollUntilVisible(find.text('Günlük kayıt ekle').hitTestable(), 100);
     await tester.tap(find.text('Günlük kayıt ekle'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(

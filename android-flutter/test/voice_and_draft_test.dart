@@ -145,7 +145,7 @@ void main() {
       await tester.pumpWidget(StajApp(journal: journal));
       await tester.tap(find.widgetWithText(ListTile, 'Örnek'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Günlük kayıt ekle'), 100);
+      await tester.scrollUntilVisible(find.text('Günlük kayıt ekle').hitTestable(), 100);
       await tester.tap(find.text('Günlük kayıt ekle'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Konuş ve yaz (çevrim dışı)'));
