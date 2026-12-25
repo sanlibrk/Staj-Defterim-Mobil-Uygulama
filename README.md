@@ -42,6 +42,22 @@ Proje, staj boyunca dağınık kalan günlük notları ve fotoğrafları, öğre
 - [Fikirden yeniden incelemeye: geliştirme ve yayın vaka incelemesi](docs/ders/PROJE-SURECI.md)
 - **[Yayın günlüğü](docs/ders/YAYIN-DURUMU.md):** Derleme 1, Apple’ın 2.1 isteğine fiziksel iPhone kaydı ve yedi maddelik yanıtla yeniden gönderildi. Sonrasında Derleme 3, tek günlük Word ve klavye düzeltmeleriyle 1’in yerini aldı. Son durum **1.0 (3) · Ready for Distribution**, Türkiye App Store’da yayımlandı. Derleme 2 incelemeye gönderilmedi.
 
+## Android · Flutter
+
+**iOS 1.0 (3) referanslı ayrı Android geliştirme dalı:** [Kaynak kodu ve kurulum](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/tree/android/build3-parity/android-flutter) · [Doğrulama sonuçları](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/51743297770) · [Test APK’sı (GitHub Actions arşivi)](https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama/actions/runs/51743297770/artifacts/17832720632).
+
+Flutter/Dart uygulaması, 16 otomatik test, Android APK derlemesi ve Android API 35 emülatöründe gerçek günlük oluşturma, düzenleme, klavye, Word dışa aktarımı ve yeniden açma kontrolünden geçti (25 Aralık 2026). Kamera, mikrofon ve Türkçe çevrimdışı ses tanıma desteği farklı fiziksel Android cihazlarda ayrıca doğrulanmalıdır. iOS sürümü ve Apple dağıtımı değişmemiştir. Android henüz Google Play’de yayımlanmamıştır.
+
+Windows’ta Android Studio emülatörü açıkken ayrı bir klasöre kurmak için:
+
+```powershell
+git -c http.version=HTTP/1.1 clone --depth 1 --single-branch --branch android/build3-parity https://github.com/sanlibrk/Staj-Defterim-Mobil-Uygulama.git Staj-Defterim-Android
+cd Staj-Defterim-Android\android-flutter
+flutter pub get
+flutter devices
+flutter run
+```
+
 ## Geliştirme kaynakları
 
 [Kaynak dalları, Android ve planlanan güncellemeler](docs/GELISTIRME-DALLARI.md) ayrı belgelenir; Android ve sonraki sürüm planları App Store iOS 1.0 (3) kapsamına dahil değildir.
